@@ -10,6 +10,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { killGroup } from "./helpers/proc.js";
 import { hasOpenssl, makePki } from "./helpers/tls.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +19,7 @@ const TSX = path.join(HERE, "../node_modules/.bin/tsx");
 
 const running: ChildProcess[] = [];
 afterEach(() => {
-  for (const p of running.splice(0)) p.kill("SIGKILL");
+  for (const p of running.splice(0)) killGroup(p);
 });
 
 async function freePort(): Promise<number> {
@@ -46,6 +47,7 @@ async function boot(env: Record<string, string>): Promise<void> {
       ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
   });
   running.push(child);
   let out = "";

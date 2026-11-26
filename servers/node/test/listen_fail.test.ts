@@ -13,6 +13,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { killGroup } from "./helpers/proc.js";
 import { hasOpenssl, makePki } from "./helpers/tls.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,21 +25,11 @@ const running: ChildProcess[] = [];
 const holders: net.Server[] = [];
 const dirs: string[] = [];
 afterEach(async () => {
-  // Each server runs in its own process group: tsx starts the gateway as a child of its own, so killing the
-  // group, whether or not its leader has exited, leaves no gateway behind when a case fails.
+  // each server runs in its own process group, so a failing case leaves no gateway behind
   for (const p of running.splice(0)) killGroup(p);
   for (const s of holders.splice(0)) await new Promise((r) => s.close(r));
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
 });
-
-function killGroup(p: ChildProcess): void {
-  if (p.pid === undefined) return;
-  try {
-    process.kill(-p.pid, "SIGKILL");
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
-  }
-}
 
 function tmp(): string {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "acs-listen-"));
