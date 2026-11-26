@@ -126,6 +126,21 @@ export function httpsRedirect(
   return `https://${u.hostname}:${httpsPort}${u.pathname}${u.search}`;
 }
 
+/**
+ * Listen on `port` (on `host`, or every interface), resolving once the port is bound and rejecting with the
+ * bind's error (EADDRINUSE, EACCES): a listen without an error handler throws it as an uncaught exception,
+ * which a long-running server logs and survives while serving nothing.
+ */
+export function listenTcp(server: http.Server, port: number, host?: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
+}
+
 /** The gateway on node:http (or node:https with `tls`), with the /ws live-room upgrade attached. */
 export function createGatewayServer(opts: ListenerOptions): http.Server {
   const scheme = opts.tls ? "https" : "http";
