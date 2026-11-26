@@ -10,6 +10,7 @@ import type { Attestation } from "@aprscaching/gateway/attestedsites";
 import type { PositionRow } from "@aprscaching/gateway/verify";
 import type { Env } from "@aprscaching/gateway/env";
 import { authEnv } from "./helpers/authflow.js";
+import { freshDb } from "./helpers/fedpeer.js";
 
 const SITE = "OE8XXX-10";
 const BOX_SITE = "OE8BOX-10";
@@ -157,24 +158,31 @@ describe("the station read's judgement of owner-signed fixes", () => {
     const seeds = Number(process.env.JUDGE_WORLDS ?? 400);
     const seen = { placed: 0, refused: 0, limit: 0, noAttested: 0 };
     for (let seed = 1; seed <= seeds; seed++) {
-      const env = authEnv();
-      const w = await world(env, seed);
-      const want = await directJudgement(env, w.call, w.since, w.until, w.a, w.ownerSigned, w.maxMps);
-      const got = await stationFixes(env, w.call, w.since, w.until, w.a, w.ownerSigned, w.maxMps);
-      expect({ seed, fixes: got.fixes.map((p) => p.id) }).toEqual({ seed, fixes: want.fixes.map((p) => p.id) });
-      expect({ seed, fixes: got.fixes }).toEqual({ seed, fixes: want.fixes });
-      expect({ seed, placed: [...got.placed].sort() }).toEqual({ seed, placed: [...want.placed].sort() });
-      const signed = want.fixes.filter((p) => p.source === "browser-rf" && !p.commanded).length;
-      seen.placed += want.placed.size;
-      seen.refused += w.ownerSigned ? signed - want.placed.size : 0;
-      if (want.placing >= RECENT_LIMIT) seen.limit++;
-      const att = attestedSql(w.a, "s");
-      const anyAttested = await env.DB.prepare(
-        `SELECT 1 AS x FROM positions s WHERE s.callsign = ? AND s.ts >= ? AND s.ts <= ? AND ${att.sql} LIMIT 1`,
-      )
-        .bind(w.call, w.since, w.until, ...att.binds)
-        .first();
-      if (w.ownerSigned && !anyAttested) seen.noAttested++;
+      // each world's database is closed once it is judged, failing or not, so memory stays one world's whatever the
+      // world count
+      const db = freshDb();
+      try {
+        const env = authEnv({}, db.DB);
+        const w = await world(env, seed);
+        const want = await directJudgement(env, w.call, w.since, w.until, w.a, w.ownerSigned, w.maxMps);
+        const got = await stationFixes(env, w.call, w.since, w.until, w.a, w.ownerSigned, w.maxMps);
+        expect({ seed, fixes: got.fixes.map((p) => p.id) }).toEqual({ seed, fixes: want.fixes.map((p) => p.id) });
+        expect({ seed, fixes: got.fixes }).toEqual({ seed, fixes: want.fixes });
+        expect({ seed, placed: [...got.placed].sort() }).toEqual({ seed, placed: [...want.placed].sort() });
+        const signed = want.fixes.filter((p) => p.source === "browser-rf" && !p.commanded).length;
+        seen.placed += want.placed.size;
+        seen.refused += w.ownerSigned ? signed - want.placed.size : 0;
+        if (want.placing >= RECENT_LIMIT) seen.limit++;
+        const att = attestedSql(w.a, "s");
+        const anyAttested = await env.DB.prepare(
+          `SELECT 1 AS x FROM positions s WHERE s.callsign = ? AND s.ts >= ? AND s.ts <= ? AND ${att.sql} LIMIT 1`,
+        )
+          .bind(w.call, w.since, w.until, ...att.binds)
+          .first();
+        if (w.ownerSigned && !anyAttested) seen.noAttested++;
+      } finally {
+        db.sqlite.close();
+      }
     }
     // each side of the judgement occurred, so the comparison saw both answers and the edges it is meant to cover
     expect(seen.placed).toBeGreaterThan(0);
