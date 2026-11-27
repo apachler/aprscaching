@@ -203,6 +203,12 @@ async function run() {
   }
   process.on("SIGINT", () => void stop(0));
   process.on("SIGTERM", () => void stop(0));
+  // A closed terminal sends SIGHUP. The children run in process groups of their own, so it reaches none of them:
+  // only stop() ends them. A write to the gone terminal fails with EIO, which must not end dev.mjs before it has.
+  process.on("SIGHUP", () => {
+    for (const out of [process.stdout, process.stderr]) out.on("error", () => {});
+    void stop(0);
+  });
 
   // The gateway runs from source (every workspace package exports its src), so tsx watch restarts it on a
   // change to the gateway, the server, any package it imports, or a migration.
