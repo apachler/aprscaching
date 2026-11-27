@@ -10,7 +10,8 @@
  *   a passkey registration and sign-in with Chromium's virtual authenticator.
  *
  * Browser resolution: $CHROMIUM_PATH, then playwright-core's registry (`pnpm exec playwright-core install
- * chromium`). Exits non-zero on the first failed step and prints the stack's log tail.
+ * chromium`). Exits non-zero on the first failed step and prints the stack's log tail. On SIGINT, SIGTERM or
+ * SIGHUP it stops the stack and its browser first, then exits 128 + the signal's number.
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -60,13 +61,33 @@ stack.stderr.on("data", (c) => (log += c));
 
 let browser;
 let failed = false;
-async function teardown() {
-  await browser?.close().catch(() => {});
-  if (stack.exitCode === null) {
-    stack.kill("SIGTERM");
-    await new Promise((r) => stack.once("exit", r));
-  }
-  rmSync(tmp, { recursive: true, force: true });
+let signalled = null;
+let tearingDown;
+/** Close the browser, stop the stack and remove its folder; every caller waits on the one run. */
+function teardown() {
+  tearingDown ??= (async () => {
+    await browser?.close().catch(() => {});
+    if (stack.exitCode === null && stack.signalCode === null) {
+      const exited = new Promise((r) => stack.once("exit", r));
+      stack.kill("SIGTERM");
+      await exited;
+    }
+    rmSync(tmp, { recursive: true, force: true });
+  })();
+  return tearingDown;
+}
+const exitCode = () => (signalled ? 128 + os.constants.signals[signalled] : failed ? 1 : 0);
+
+// Without these, a signal ends this process at once: the stack's children run in their own process groups,
+// so they outlive it, holding their ports. A terminal's Ctrl-C or hang-up reaches dev.mjs too; a kill by pid
+// or a runner's timeout reaches only this process.
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(sig, () => {
+    if (signalled) return;
+    signalled = sig;
+    console.error(`✗ ${sig}: stopping the stack`);
+    void teardown().then(() => process.exit(exitCode()));
+  });
 }
 
 function step(name, ok, detail = "") {
@@ -218,7 +239,14 @@ try {
   const executablePath = findChromium();
   if (!executablePath)
     throw new Error("no Chromium: set CHROMIUM_PATH or run pnpm exec playwright-core install chromium");
-  browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+  // the signal handlers above close the browser in order; Playwright's own would exit before the stack stops
+  browser = await chromium.launch({
+    executablePath,
+    args: ["--no-sandbox"],
+    handleSIGINT: false,
+    handleSIGTERM: false,
+    handleSIGHUP: false,
+  });
   const ctx = await browser.newContext();
   const tab = await ctx.newPage();
   const consoleLines = [];
@@ -263,4 +291,4 @@ try {
 } finally {
   await teardown();
 }
-process.exit(failed ? 1 : 0);
+process.exit(exitCode());
