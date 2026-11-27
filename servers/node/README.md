@@ -30,6 +30,9 @@ docker build -f servers/node/Dockerfile -t aprscaching-node .
 docker run -p 8787:8787 -v aprscaching-data:/data -e INGEST_SECRET=$(openssl rand -hex 24) aprscaching-node
 ```
 
+The image runs as an unprivileged user and keeps everything it writes in the `/data` volume: `DB_PATH` is
+`/data/aprscaching.db` and `MEDIA_DIR` is `/data/media` there.
+
 For development, `pnpm dev` at the repo root runs it with the web app on one origin, restarting on every edit.
 `pnpm dev:web` alone proxies the gateway's paths to it on `http://127.0.0.1:8787`.
 Point the ingest box at it: `INGEST_URL=http://127.0.0.1:8787/ingest` in `.env`.

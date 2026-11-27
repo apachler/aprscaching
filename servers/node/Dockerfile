@@ -19,15 +19,16 @@ FROM node:24-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0e
 ENV PNPM_HOME=/pnpm PATH="/pnpm:$PATH" COREPACK_HOME=/opt/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
 COPY --from=build /app /app
-# Runs as the unprivileged user aprscaching (UID and GID 10001), as deploy/Dockerfile does; /data belongs to it.
+# Runs as the unprivileged user aprscaching (UID and GID 10001), as deploy/Dockerfile does. /app stays root-owned, so
+# everything the gateway writes (the database, the media) lies in /data, which belongs to it.
 RUN corepack enable && corepack install \
  && groupadd --system --gid 10001 aprscaching \
  && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/aprscaching \
       --shell /usr/sbin/nologin aprscaching \
- && mkdir -p /data && chown 10001:10001 /data
+ && mkdir -p /data/media && chown -R 10001:10001 /data
 USER 10001
 
-ENV PORT=8787 DB_PATH=/data/aprscaching.db
+ENV PORT=8787 DB_PATH=/data/aprscaching.db MEDIA_DIR=/data/media
 VOLUME ["/data"]
 EXPOSE 8787
 CMD ["pnpm", "--filter", "@aprscaching/node-gateway", "start"]
