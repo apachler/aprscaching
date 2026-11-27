@@ -55,6 +55,9 @@ const stack = spawn(process.execPath, ["tools/dev/dev.mjs", ...ports, "--setting
   cwd: ROOT,
   env: { ...process.env, DEV_CALL: ADMIN, DEV_INGEST: "0" },
   stdio: ["ignore", "pipe", "pipe"],
+  // its own process group: a signal to this check's group (a terminal's hang-up or Ctrl-C) must not reach dev.mjs,
+  // which has no SIGHUP handler and would end without stopping its children; the teardown stops it instead
+  detached: process.platform !== "win32",
 });
 stack.stdout.on("data", (c) => (log += c));
 stack.stderr.on("data", (c) => (log += c));
@@ -69,7 +72,12 @@ function teardown() {
     await browser?.close().catch(() => {});
     if (stack.exitCode === null && stack.signalCode === null) {
       const exited = new Promise((r) => stack.once("exit", r));
-      stack.kill("SIGTERM");
+      try {
+        if (process.platform === "win32") stack.kill("SIGTERM");
+        else process.kill(-stack.pid, "SIGTERM");
+      } catch {
+        // already gone
+      }
       await exited;
     }
     rmSync(tmp, { recursive: true, force: true });
@@ -78,9 +86,9 @@ function teardown() {
 }
 const exitCode = () => (signalled ? 128 + os.constants.signals[signalled] : failed ? 1 : 0);
 
-// Without these, a signal ends this process at once: the stack's children run in their own process groups,
-// so they outlive it, holding their ports. A terminal's Ctrl-C or hang-up reaches dev.mjs too; a kill by pid
-// or a runner's timeout reaches only this process.
+// Without these, a signal ends this process at once: dev.mjs and its children run in process groups of their
+// own, so they outlive it, holding their ports. A kill by pid, a runner's timeout and a terminal's Ctrl-C or
+// hang-up all reach only this process, and the teardown stops the stack.
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(sig, () => {
     if (signalled) return;
