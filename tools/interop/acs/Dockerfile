@@ -1,6 +1,6 @@
 # Our full stack for the interop environment: the Node gateway + the ingest (AXUDP port, NET/ROM
 # node, SID-gated BBS, FBB forwarding scheduler) in one container. Built from the repo root context.
-FROM node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 # better-sqlite3 compiles from source (v13 ships no prebuilt binaries) — node-gyp needs
 # python3 + a C/C++ toolchain, which the slim image lacks.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
