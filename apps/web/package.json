@@ -19,7 +19,7 @@
     "@aprscaching/packet": "workspace:*",
     "@aprscaching/shared": "workspace:*",
     "@aprscaching/tools": "workspace:*",
-    "maplibre-gl": "^6.19.0",
+    "maplibre-gl": "^6.20.0",
     "node-forge": "^1.4.3",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
