@@ -11,6 +11,7 @@
  * HTTPS_PORT with TLS_CERT/TLS_KEY adds an https listener beside the plain one (listen.ts); SIGHUP reloads
  * its certificate. GATEWAY_SOCKET adds a Unix socket for the local callers that carry a secret (unixsocket.ts).
  */
+import type http from "node:http";
 import type https from "node:https";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 // listen.ts loads the gateway's app module, which must evaluate before any of its submodules below:
 // the gateway's modules import each other in a cycle that only resolves from app's side.
-import { createGatewayServer, readTls, reloadTls, tlsFromEnv } from "./listen.js";
+import { createGatewayServer, listenTcp, readTls, reloadTls, tlsFromEnv } from "./listen.js";
 import { federationConfigError } from "@aprscaching/gateway/federation";
 import { stringEnvFrom, type Env } from "@aprscaching/gateway/env";
 import { validateConfig } from "@aprscaching/shared";
@@ -108,6 +109,18 @@ const env: Env = {
 guardOutboundFetches(env);
 
 // ---- listeners: plain http, and https beside it when HTTPS_PORT is set ----
+// Each listen is awaited and a failed one (the port held by another process, a port this user may not bind)
+// ends the start with code 1: the schedules below keep the process alive, so a listener that failed silently
+// would leave a gateway serving nothing, or serving plain http while its https port is dead.
+async function listenOrExit(s: http.Server, port: number, scheme: string): Promise<void> {
+  try {
+    await listenTcp(s, port, HOST);
+  } catch (e) {
+    console.error("FATAL: cannot listen on port %s (%s): %s", port, scheme, (e as Error).message);
+    process.exit(1);
+  }
+}
+
 const TLS_CA_CERT = process.env.TLS_CA_CERT?.trim() || undefined;
 const listenerBase = { env, rooms, webDist: WEB_DIST, caCert: TLS_CA_CERT };
 let secure: https.Server | undefined;
@@ -121,7 +134,8 @@ if (TLS) {
   }
   env.HTTPS_LISTENER_PORT = String(TLS.port);
   secure = createGatewayServer({ ...listenerBase, tls: pair }) as https.Server;
-  secure.listen(TLS.port, HOST, () => console.log("APRScaching node-gateway https on %s:%s", HOST ?? "", TLS.port));
+  await listenOrExit(secure, TLS.port, "https");
+  console.log("APRScaching node-gateway https on %s:%s", HOST ?? "", TLS.port);
   // A re-issued certificate (a hotspot that came back on another address) loads without a restart.
   process.on("SIGHUP", () => {
     try {
@@ -134,14 +148,13 @@ if (TLS) {
 }
 const server = createGatewayServer({ ...listenerBase, httpsPort: TLS?.port });
 
-server.listen(PORT, HOST, () =>
-  console.log(
-    "APRScaching node-gateway listening on %s:%s  (db: %s)%s",
-    HOST ?? "",
-    PORT,
-    DB_PATH,
-    WEB_DIST ? `  (web: ${WEB_DIST})` : "",
-  ),
+await listenOrExit(server, PORT, "http");
+console.log(
+  "APRScaching node-gateway listening on %s:%s  (db: %s)%s",
+  HOST ?? "",
+  PORT,
+  DB_PATH,
+  WEB_DIST ? `  (web: ${WEB_DIST})` : "",
 );
 
 // The Unix socket beside the TCP port, when GATEWAY_SOCKET names one: the same gateway, for the scripts and
@@ -158,6 +171,7 @@ if (local && SOCKET) {
   console.log("APRScaching node-gateway listening on %s", SOCKET);
 }
 
+// Every listener is up: only now start what keeps the process alive and what logs stray errors.
 startSchedules(env, fedSyncInterval(process.env), relayPollInterval(process.env));
 // a Pocket station sets FED_MDNS in its .env; a server shape leaves it off
 void startFieldDiscovery(env, PORT, false);
