@@ -30,4 +30,6 @@ USER 10001
 ENV PORT=8787 DB_PATH=/data/aprscaching.db
 VOLUME ["/data"]
 EXPOSE 8787
-CMD ["pnpm", "--filter", "@aprscaching/node-gateway", "start"]
+# node itself (the shell execs it), so a stop's SIGTERM reaches the gateway's shutdown, which checkpoints the
+# database: pnpm, as the process in between, does not forward it.
+CMD ["sh", "-c", "cd /app/servers/node && exec node --import tsx src/server.ts"]
