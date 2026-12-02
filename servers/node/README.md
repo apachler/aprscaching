@@ -50,6 +50,7 @@ Point the ingest box at it: `INGEST_URL=http://127.0.0.1:8787/ingest` in `.env`.
 | `HTTPS_PORT` | *(unset)* | an https listener beside `PORT`, with the same API, SPA and `/ws`; request-derived links say `https`. The plain port then redirects other devices' page loads there (never loopback, API, ingest or federation calls). Needs `TLS_CERT` + `TLS_KEY` or the server refuses to boot |
 | `TLS_CERT` / `TLS_KEY` | *(unset)* | PEM certificate (with chain) and key for `HTTPS_PORT`; `kill -HUP <pid>` of the node process reloads them without a restart |
 | `TLS_CA_CERT` | *(unset)* | a CA certificate served read-only at `/pocket-ca.crt` on both ports, for visitors to install |
+| `HSTS` | `off` | `Strict-Transport-Security` on the https listener's answers, never the plain port's: `on` is one year, a number is the max-age in seconds; any other value refuses to boot. Only for a name with a publicly trusted certificate: a browser that has seen it locks out a station on its own CA |
 
 The https listener is for a station its visitors reach on its own Wi-Fi hotspot, with no proxy in front
 ([Visitors on the hotspot](../../docs/run/day-to-day/sign-in-links.md#visitors-on-the-hotspot)); behind Caddy or a

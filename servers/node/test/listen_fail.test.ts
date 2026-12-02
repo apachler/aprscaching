@@ -4,7 +4,8 @@
 // otherwise the error is logged as a stray one and the intervals keep a process alive that serves nothing, or
 // serves plain http while its https listener is dead. Each start form runs server.ts: `pnpm start` through tsx
 // with HOST set, the image's CMD through `node --import tsx` with neither HOST nor a socket (every interface), and
-// Pocket's through `node --import tsx` with GATEWAY_SOCKET set.
+// Pocket's through `node --import tsx` with GATEWAY_SOCKET set. An HSTS value the listener cannot send ends it
+// at boot the same way, rather than booting with no HSTS at all.
 import { describe, it, expect, afterEach } from "vitest";
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
@@ -158,5 +159,14 @@ describe.skipIf(process.platform !== "linux")("a failed listen ends the Node ser
     run.child.kill("SIGTERM");
     expect(await run.exited).toBe(0);
     expect(run.output()).toMatch(/SIGTERM received/);
+  });
+});
+
+describe.skipIf(process.platform !== "linux")("an HSTS value the listener cannot send ends the Node server", () => {
+  it.each(["yes", "on; includeSubDomains"])("HSTS=%s: exits 1 with a line naming the key", async (v) => {
+    const run = start("tsx", { PORT: String(await freePort()), HSTS: v });
+    expect(await run.exited).toBe(1);
+    expect(run.output()).toMatch(/FATAL: HSTS must be off, on or a max-age in seconds/);
+    expect(run.output()).not.toMatch(/node-gateway listening on/);
   });
 });
