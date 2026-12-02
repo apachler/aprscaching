@@ -203,6 +203,11 @@ async function run() {
   }
   process.on("SIGINT", () => void stop(0));
   process.on("SIGTERM", () => void stop(0));
+  // A closed terminal sends SIGHUP. The children run in process groups of their own, so it reaches none of them:
+  // only stop() ends them. A child line forwarded to the gone terminal fails with EIO, often before the SIGHUP
+  // arrives, so the stream errors are ignored from the start: an unhandled one would end dev.mjs without stop().
+  for (const out of [process.stdout, process.stderr]) out.on("error", () => {});
+  process.on("SIGHUP", () => void stop(0));
 
   // The gateway runs from source (every workspace package exports its src), so tsx watch restarts it on a
   // change to the gateway, the server, any package it imports, or a migration.
