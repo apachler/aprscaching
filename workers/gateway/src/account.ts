@@ -494,12 +494,13 @@ export async function handleAccountDelete(req: Request, env: Env, named: string)
   const bases = [...new Set(calls.map((c) => baseCall(c.trim().toUpperCase())))];
   if (scope.accountId) stmts.push(...(await eraseAccountBoxes(env, scope.accountId, bases)));
   for (const c of bases) stmts.push(...releaseBoxCall(env, c, "erased", nowS()));
-  // A suspension outlives the erasure: each base call the account held keeps a minimal record (category and
-  // end, no account and no free text) until it ends, so the person cannot come back under the same call. A call
-  // that already carries a longer suspension keeps it.
+  // A suspension outlives the erasure: each base call the account had control-verified keeps a minimal record
+  // (category and end, no account and no free text) until it ends, so the person cannot come back under the same
+  // call. A call it held unverified proves nothing about who its licensee is, so it is freed for that licensee to
+  // claim. A call that already carries a longer suspension keeps it.
   if (suspended)
     stmts.push(
-      ...[...new Set(calls.map((c) => baseCall(c)))].map((c) =>
+      ...(await verifiedOf(env, bases)).map((c) =>
         env.DB.prepare(
           `INSERT INTO callsign_suspensions (callsign, category, until, at) VALUES (?,?,?,?)
            ON CONFLICT(callsign) DO UPDATE SET
@@ -519,6 +520,17 @@ export async function handleAccountDelete(req: Request, env: Env, named: string)
   // uploaded cache media leaves the object store too; what the store refuses now, the nightly job deletes later
   await finishMediaDeletes(env, mediaKeys);
   return json({ ok: true, erased: cs, tombstones });
+}
+
+/** The base calls among `bases` whose control is verified. */
+async function verifiedOf(env: Env, bases: string[]): Promise<string[]> {
+  if (!bases.length) return [];
+  const { results } = await env.DB.prepare(
+    `SELECT callsign FROM callsign_verifications WHERE status='verified' AND callsign IN (${bases.map(() => "?").join(",")})`,
+  )
+    .bind(...bases)
+    .all<{ callsign: string }>();
+  return results.map((r) => r.callsign);
 }
 
 /** SQL: the suspension a call already carries runs at least as long as the one an erasure brings. */

@@ -107,8 +107,10 @@ A suspended person can still export or erase their data with a request signed by
 ### A suspension outlives an erasure
 
 Erasure removes the account and everything tied to it. A suspension in force leaves one record on each base
-callsign the account held: the callsign, the category and the end date. It holds no account, no reason text
-and no other data. While it holds:
+callsign the account had control-verified: the callsign, the category and the end date. It holds no account,
+no reason text and no other data. A callsign the account held without verifying it gets no record: holding it
+proves nothing about who its licensee is, so the erasure frees it and its licensee can claim it. While the
+record holds:
 
 - nobody registers the callsign, by passkey or email link;
 - no account adds it, switches to it or claims it;
