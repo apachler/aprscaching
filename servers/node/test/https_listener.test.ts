@@ -9,7 +9,8 @@ import http from "node:http";
 import https from "node:https";
 import os from "node:os";
 import path from "node:path";
-import type { AddressInfo } from "node:net";
+import net, { type AddressInfo } from "node:net";
+import tls from "node:tls";
 import { WebSocket } from "ws";
 import { RoomsCore } from "@aprscaching/gateway/rooms-core";
 import type { Env } from "@aprscaching/gateway/env";
@@ -18,6 +19,7 @@ import { hasOpenssl, makePki, type TestPki } from "./helpers/tls.js";
 import { roomNamespace } from "../src/host.js";
 import {
   createGatewayServer,
+  hstsFromEnv,
   httpsRedirect,
   readTls,
   reloadTls,
@@ -114,6 +116,98 @@ describe("tlsFromEnv", () => {
       ok: true,
       tls: { port: 8443, cert: "/c", key: "/k" },
     });
+  });
+});
+
+describe("hstsFromEnv", () => {
+  it("sends nothing unless the operator opts in", () => {
+    expect(hstsFromEnv({})).toEqual({ ok: true, hsts: null });
+    expect(hstsFromEnv({ HSTS: " " })).toEqual({ ok: true, hsts: null });
+    expect(hstsFromEnv({ HSTS: "off" })).toEqual({ ok: true, hsts: null });
+    expect(hstsFromEnv({ HSTS: "OFF" })).toEqual({ ok: true, hsts: null });
+  });
+
+  it("takes on for a year, or a max-age in seconds, 0 included", () => {
+    expect(hstsFromEnv({ HSTS: "on" })).toEqual({ ok: true, hsts: "max-age=31536000" });
+    expect(hstsFromEnv({ HSTS: " On " })).toEqual({ ok: true, hsts: "max-age=31536000" });
+    expect(hstsFromEnv({ HSTS: "86400" })).toEqual({ ok: true, hsts: "max-age=86400" });
+    expect(hstsFromEnv({ HSTS: "0" })).toEqual({ ok: true, hsts: "max-age=0" });
+  });
+
+  it("refuses anything else", () => {
+    for (const v of ["yes", "1y", "-1", "1.5", "max-age=60", "on; includeSubDomains"])
+      expect(hstsFromEnv({ HSTS: v }).ok).toBe(false);
+  });
+});
+
+describe.skipIf(!hasOpenssl)("HSTS on the https listener", () => {
+  // /health, a page, a missing file and a refused live-socket upgrade: each way the listener writes an answer
+  const cases: Array<{ path: string; status: number; headers?: Record<string, string> }> = [
+    { path: "/health", status: 200 },
+    { path: "/settings", status: 200, headers: { accept: "text/html" } },
+    { path: "/no-such-file.js", status: 404 },
+  ];
+
+  /** A live-socket upgrade whose target is no valid URL, which the listener refuses 400 on the raw socket. */
+  function refusedUpgrade(port: number, ca?: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const sock = ca
+        ? tls.connect({ host: "127.0.0.1", port, ca: fs.readFileSync(ca) })
+        : net.connect(port, "127.0.0.1");
+      let reply = "";
+      sock.on("data", (d) => (reply += String(d)));
+      sock.on("error", reject);
+      sock.on("close", () => resolve(reply));
+      sock.write(
+        "GET //[ HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+          "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n",
+      );
+    });
+  }
+  const stsOf = (head: string) => /^strict-transport-security: (.*)\r$/im.exec(head)?.[1];
+
+  async function sts(tlsPort: number, plainPort: number, ca: string) {
+    const out: Array<{ path: string; https?: string; http?: string }> = [];
+    for (const c of cases) {
+      const r = await get(`https://127.0.0.1:${tlsPort}${c.path}`, { ca, headers: c.headers });
+      const plain = await get(`http://127.0.0.1:${plainPort}${c.path}`, { headers: c.headers });
+      expect([r.status, plain.status]).toEqual([c.status, c.status]);
+      out.push({
+        path: c.path,
+        https: r.headers["strict-transport-security"] as string | undefined,
+        http: plain.headers["strict-transport-security"] as string | undefined,
+      });
+    }
+    const [secure, plain] = [await refusedUpgrade(tlsPort, ca), await refusedUpgrade(plainPort)];
+    expect([secure, plain].map((h) => h.split("\r\n")[0])).toEqual([
+      "HTTP/1.1 400 Bad Request",
+      "HTTP/1.1 400 Bad Request",
+    ]);
+    out.push({ path: "upgrade //[", https: stsOf(secure), http: stsOf(plain) });
+    return out;
+  }
+
+  it.each([undefined, "", "off"])("is absent from both listeners with HSTS=%s", async (value) => {
+    const pki = makePki(["127.0.0.1"]);
+    const { hsts } = hstsFromEnv({ HSTS: value }) as { hsts: string | null };
+    const env = stationEnv();
+    const tlsPort = await start({ env, webDist: webDist(), tls: pki, hsts });
+    const plainPort = await start({ env, webDist: webDist(), hsts });
+    for (const r of await sts(tlsPort, plainPort, pki.caCert))
+      expect(r).toEqual({ path: r.path, https: undefined, http: undefined });
+  });
+
+  it.each([
+    ["on", "max-age=31536000"],
+    ["86400", "max-age=86400"],
+  ])("with HSTS=%s goes out as %s on every https answer, never on the plain listener", async (value, header) => {
+    const pki = makePki(["127.0.0.1"]);
+    const { hsts } = hstsFromEnv({ HSTS: value }) as { hsts: string | null };
+    const env = stationEnv();
+    const tlsPort = await start({ env, webDist: webDist(), tls: pki, hsts });
+    const plainPort = await start({ env, webDist: webDist(), hsts });
+    for (const r of await sts(tlsPort, plainPort, pki.caCert))
+      expect(r).toEqual({ path: r.path, https: header, http: undefined });
   });
 });
 

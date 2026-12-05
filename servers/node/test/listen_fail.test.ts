@@ -4,11 +4,13 @@
 // otherwise the error is logged as a stray one and the intervals keep a process alive that serves nothing, or
 // serves plain http while its https listener is dead. Each start form runs server.ts: `pnpm start` through tsx
 // with HOST set, the image's CMD through `node --import tsx` with neither HOST nor a socket (every interface), and
-// Pocket's through `node --import tsx` with GATEWAY_SOCKET set.
+// Pocket's through `node --import tsx` with GATEWAY_SOCKET set. An HSTS value the listener cannot send ends it
+// at boot the same way, rather than booting with no HSTS at all; a valid one reaches the https listener.
 import { describe, it, expect, afterEach } from "vitest";
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -158,5 +160,43 @@ describe.skipIf(process.platform !== "linux")("a failed listen ends the Node ser
     run.child.kill("SIGTERM");
     expect(await run.exited).toBe(0);
     expect(run.output()).toMatch(/SIGTERM received/);
+  });
+});
+
+/** The Strict-Transport-Security header of /health on `url`'s listener, trusting `ca` for https. */
+function stsOfHealth(url: string, ca?: string): Promise<string | undefined> {
+  return new Promise((resolve, reject) => {
+    const opts = { agent: false as const, ...(ca ? { ca: fs.readFileSync(ca) } : {}) };
+    (url.startsWith("https:") ? https : http)
+      .get(`${url}/health`, opts, (res) => {
+        res.resume();
+        expect(res.statusCode).toBe(200);
+        resolve(res.headers["strict-transport-security"] as string | undefined);
+      })
+      .on("error", reject);
+  });
+}
+
+describe.skipIf(process.platform !== "linux")("HSTS on the Node server", () => {
+  it.skipIf(!hasOpenssl)("HSTS=on: the https listener sends a year's max-age, the plain one none", async () => {
+    const [plain, secure] = [await freePort(), await freePort()];
+    const pki = makePki(["127.0.0.1"], tmp());
+    const run = start("tsx", {
+      PORT: String(plain),
+      HTTPS_PORT: String(secure),
+      TLS_CERT: pki.cert,
+      TLS_KEY: pki.key,
+      HSTS: "on",
+    });
+    await waitFor(run, /node-gateway listening on /);
+    expect(await stsOfHealth(`https://127.0.0.1:${secure}`, pki.caCert)).toBe("max-age=31536000");
+    expect(await stsOfHealth(`http://127.0.0.1:${plain}`)).toBeUndefined();
+  });
+
+  it.each(["yes", "on; includeSubDomains"])("HSTS=%s: exits 1 with a line naming the key", async (v) => {
+    const run = start("tsx", { PORT: String(await freePort()), HSTS: v });
+    expect(await run.exited).toBe(1);
+    expect(run.output()).toMatch(/FATAL: HSTS must be off, on or a max-age in seconds/);
+    expect(run.output()).not.toMatch(/node-gateway listening on/);
   });
 });

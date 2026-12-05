@@ -9,6 +9,7 @@
  * an https visitor. With an https listener running, the plain one moves other devices' page loads to it
  * (httpsRedirect); loopback, API, ingest and federation calls are served where they arrive. TLS_CA_CERT,
  * when set, is served at one fixed path on both, so a visitor can fetch the station's CA before trusting it.
+ * HSTS, when the operator opts in, goes out on the https listener's responses only (hstsFromEnv).
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -43,6 +44,8 @@ export interface ListenerOptions {
   bodyGate?: BodyGate;
   /** How long a response write may wait for the client to take bytes before the connection is dropped. */
   writeStallMs?: number;
+  /** The Strict-Transport-Security value (hstsFromEnv); sent only by a listener that speaks https. */
+  hsts?: string | null;
 }
 
 /**
@@ -82,6 +85,27 @@ export function tlsFromEnv(
   const key = src.TLS_KEY?.trim();
   if (!cert || !key) return { ok: false, error: "HTTPS_PORT needs TLS_CERT and TLS_KEY (PEM files)" };
   return { ok: true, tls: { port, cert, key } };
+}
+
+/** The max-age HSTS=on stands for: one year, the value Caddy sends in the Docker shape. */
+const HSTS_ON_SECONDS = 31536000;
+
+/**
+ * HSTS: the Strict-Transport-Security value the https listener sends, null while it sends none. Off unless
+ * the operator opts in, because a browser that has seen it refuses the plain port and any certificate it
+ * does not trust for that host name until max-age runs out — on a station with its own CA, a visitor who has
+ * not installed the CA is locked out instead of shown the warning. `on` is one year; a number is the
+ * max-age in seconds, and `0` tells browsers to drop a policy they hold. No includeSubDomains: the listener
+ * cannot speak for other names under its host.
+ */
+export function hstsFromEnv(
+  src: Record<string, string | undefined>,
+): { ok: true; hsts: string | null } | { ok: false; error: string } {
+  const raw = src.HSTS?.trim().toLowerCase() ?? "";
+  if (raw === "" || raw === "off") return { ok: true, hsts: null };
+  if (raw === "on") return { ok: true, hsts: `max-age=${HSTS_ON_SECONDS}` };
+  if (/^\d{1,10}$/.test(raw)) return { ok: true, hsts: `max-age=${Number(raw)}` };
+  return { ok: false, error: `HSTS must be off, on or a max-age in seconds, not "${src.HSTS?.trim()}"` };
 }
 
 /** Read the certificate (with its chain, as the file holds it) and the key. Throws when either is unreadable. */
@@ -144,7 +168,8 @@ export function listenTcp(server: http.Server, port: number, host?: string): Pro
 /** The gateway on node:http (or node:https with `tls`), with the /ws live-room upgrade attached. */
 export function createGatewayServer(opts: ListenerOptions): http.Server {
   const scheme = opts.tls ? "https" : "http";
-  const listener: http.RequestListener = (nreq, nres) => void serveRequest(opts, scheme, nreq, nres);
+  const hsts = scheme === "https" ? (opts.hsts ?? null) : null;
+  const listener: http.RequestListener = (nreq, nres) => void serveRequest(opts, scheme, hsts, nreq, nres);
   const server = opts.tls
     ? https.createServer({ cert: opts.tls.cert, key: opts.tls.key }, listener)
     : http.createServer(listener);
@@ -160,7 +185,7 @@ export function createGatewayServer(opts: ListenerOptions): http.Server {
       u = new URL(req.url ?? "/", "http://localhost");
       holder = clientIp(new Request(u, { headers: clientHeaders(req, opts.env) }), opts.env);
     } catch {
-      refuseUpgrade(socket, 400, "Bad Request");
+      refuseUpgrade(socket, hsts, 400, "Bad Request");
       return;
     }
     if (u.pathname !== "/ws") {
@@ -169,7 +194,7 @@ export function createGatewayServer(opts: ListenerOptions): http.Server {
     }
     const admitted = opts.rooms.admit(u, holder);
     if ("status" in admitted) {
-      refuseUpgrade(socket, admitted.status, admitted.status === 429 ? "Too Many Requests" : "Bad Request");
+      refuseUpgrade(socket, hsts, admitted.status, admitted.status === 429 ? "Too Many Requests" : "Bad Request");
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => joinRoom(opts.rooms, admitted.region, ws, holder));
@@ -177,9 +202,10 @@ export function createGatewayServer(opts: ListenerOptions): http.Server {
   return server;
 }
 
-function refuseUpgrade(socket: Duplex, status: number, reason: string): void {
+function refuseUpgrade(socket: Duplex, hsts: string | null, status: number, reason: string): void {
   const retry = status === 429 ? "Retry-After: 60\r\n" : "";
-  socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n${retry}Content-Length: 0\r\n\r\n`);
+  const sts = hsts ? `Strict-Transport-Security: ${hsts}\r\n` : "";
+  socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n${retry}${sts}Content-Length: 0\r\n\r\n`);
 }
 
 /** A request's headers as Web Headers, with the client identity stamped from its socket (stampClientIp). */
@@ -198,10 +224,13 @@ function clientHeaders(nreq: http.IncomingMessage, env: Env): Headers {
 async function serveRequest(
   opts: ListenerOptions,
   scheme: "http" | "https",
+  hsts: string | null,
   nreq: http.IncomingMessage,
   nres: http.ServerResponse,
 ): Promise<void> {
   const { env } = opts;
+  // Set before any answer is written: writeHead merges it into every response of this listener.
+  if (hsts) nres.setHeader("strict-transport-security", hsts);
   let body: MeteredBody | undefined;
   try {
     const url = `${scheme}://${nreq.headers.host ?? "localhost"}${nreq.url ?? "/"}`;
