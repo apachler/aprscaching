@@ -205,6 +205,7 @@
     --dock-w-detail: 392px; /* docked right (detail) column */
     --dock-w-broad: 640px; /* docked column of a dense configuration surface (Instance admin) */
     --hit: 44px; /* minimum touch target */
+    --hit-min: 24px; /* the least target of a small control on a fine pointer (WCAG 2.5.8) */
     --ctl-min-h: 0px; /* the least height of a button, field or select: the touch target on a coarse pointer */
 
     /* density — comfortable is the default (cacher surfaces). [data-density="compact"] (Shack apps,
