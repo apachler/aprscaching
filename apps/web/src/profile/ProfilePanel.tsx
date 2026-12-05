@@ -107,7 +107,7 @@ export function ProfilePanel(props: {
               </>
             ) : (
               <>
-                <Badge title="Your finds count on the leaderboard, and transmit opens, once your callsign is verified">
+                <Badge hint="Your finds count on the leaderboard, and transmit opens, once your callsign is verified">
                   unverified
                 </Badge>{" "}
                 <Button variant="quiet" hint="Open Settings to prove you hold this callsign" onClick={props.onSettings}>
@@ -124,7 +124,7 @@ export function ProfilePanel(props: {
             {profile?.supporter && (
               <>
                 {" "}
-                <Badge title="Thank you for supporting the project (recognition only)">♥ Supporter</Badge>
+                <Badge hint="Thank you for supporting the project (recognition only)">♥ Supporter</Badge>
               </>
             )}
           </p>
@@ -158,7 +158,7 @@ export function ProfilePanel(props: {
           )}
           {profile && (profile.corroborations ?? 0) > 0 && (
             <p>
-              <Badge kind="tierA" title="Finds your receiving stations heard on the air and made Radio-verified">
+              <Badge kind="tierA" hint="Finds your receiving stations heard on the air and made Radio-verified">
                 ⇅ Infrastructure
               </Badge>{" "}
               <strong>{profile.corroborations}</strong> {profile.corroborations === 1 ? "find" : "finds"} corroborated{" "}

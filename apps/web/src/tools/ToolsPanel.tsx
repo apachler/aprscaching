@@ -317,7 +317,7 @@ export function ToolsPanel(props: { callsign: string; verified: boolean; tool?: 
           {m && (
             <div className="tool-surfaces">
               {m.surfaces.map((s) => (
-                <Badge key={s} title="Where this tool shows up">
+                <Badge key={s} hint="Where this tool shows up">
                   {s}
                 </Badge>
               ))}

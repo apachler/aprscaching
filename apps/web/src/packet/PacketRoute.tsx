@@ -46,7 +46,7 @@ export function PacketRoute(props: {
       <div className="proute-h">
         <Badge
           kind={v.evidence === "A" ? "tierA" : "tierC"}
-          title={
+          hint={
             v.evidence === "A"
               ? "An attested site's own receiver heard this packet"
               : "No receiver this instance attests heard this packet"

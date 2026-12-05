@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// A badge's own hint opens on mouse hover only (the chip is not a control), so a surface that shows a trust tier or a
-// verified callsign explains that term with an InfoTip, which opens on tap and keyboard focus too (ui-ux.md §8).
-// Read from the source: every file that renders the badge also renders the term's InfoTip.
+// A badge's own hint says what that one chip means; the term's glossary line says more (all three tiers, a verified
+// callsign apart from any find's tier), so a surface that shows a trust tier or a verified callsign also explains the
+// term with its InfoTip (ui-ux.md §8). Read from the source: every file that renders the badge also renders the
+// term's InfoTip.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";

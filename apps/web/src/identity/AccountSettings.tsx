@@ -165,11 +165,11 @@ export function AccountSettings(props: {
             <div className="setrow-l">
               <span className="mono">{c.callsign}</span>
               {c.active && (
-                <Badge kind="found" title="your active operating callsign">
+                <Badge kind="found" hint="your active operating callsign">
                   active
                 </Badge>
               )}
-              {c.isPrimary && <Badge title="the first callsign of your account">primary</Badge>}
+              {c.isPrimary && <Badge hint="the first callsign of your account">primary</Badge>}
               <LicenceBadge licence={c.licence} />
             </div>
             <div className="setrow-c">

@@ -2,7 +2,7 @@
 /**
  * When a hint shows and hides, apart from the DOM (Hint.tsx draws it). A mouse or pen resting on the control
  * opens it after a short delay, keyboard focus opens it at once, and a tap opens it only on a control made for
- * that (an InfoTip), since a tap on any other control is that control's action. It stays open while the pointer
+ * that (an InfoTip, a hinted Badge), since a tap on any other control is that control's action. It stays open while the pointer
  * moves onto the hint itself, so the text can be read and selected (WCAG 1.4.13), and Escape closes it.
  */
 

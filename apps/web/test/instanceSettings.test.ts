@@ -135,7 +135,7 @@ describe("where a value comes from", () => {
     expect(sourceBadge(of({ source: "site" })).text).toBe("Changed here");
     const env = sourceBadge(of({ source: "env" }));
     expect(env.text).toBe("Set by the environment");
-    expect(env.title).toMatch(/HIDE_DAILY_LIMIT/);
+    expect(env.hint).toMatch(/HIDE_DAILY_LIMIT/);
     expect(groupStatus([base])).toBe("defaults");
     expect(groupStatus([of({ source: "site" }), of({ source: "env" }), base])).toBe(
       "1 changed here · 1 set by the environment",

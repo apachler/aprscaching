@@ -9,14 +9,21 @@ import { Icon } from "./Icon.js";
 import { Hint } from "./Hint.js";
 
 /**
- * `title` is the badge's one-line meaning, shown on mouse hover by Hint. The chip is not a control, so neither a tap
- * nor the keyboard reaches that hint: a term the reader needs explained (a trust tier, a verified callsign) carries
- * an InfoTip on the same surface.
+ * `hint` is the badge's one-line meaning. A hinted badge is a button whose one action is that hint, the way an
+ * InfoTip is: it opens on mouse hover, keyboard focus and tap, and `aria-describedby` reads it. A badge without a
+ * hint is a plain chip and takes no focus. A badge drawn inside another control (a row that is a button, an
+ * `aria-hidden` illustration) takes no hint, since a control cannot hold another.
  */
-export function Badge(props: { kind?: string; title?: string; className?: string; children: ReactNode }) {
+export function Badge(props: { kind?: string; hint?: string; className?: string; children: ReactNode }) {
   const cls = ["badge", props.kind, props.className].filter(Boolean).join(" ");
-  const badge = <span className={cls}>{props.children}</span>;
-  return props.title ? <Hint text={props.title}>{badge}</Hint> : badge;
+  if (!props.hint) return <span className={cls}>{props.children}</span>;
+  return (
+    <Hint text={props.hint} toggle>
+      <button type="button" className={cls}>
+        {props.children}
+      </button>
+    </Hint>
+  );
 }
 
 /**
@@ -31,7 +38,7 @@ export const TIER_NAME: Record<"A" | "B" | "C", string> = {
   C: "Logged",
 };
 
-/** One line on what each tier means, for help text and titles. */
+/** One line on what each tier means, for help text and the badge's hint. */
 export const TIER_DESC: Record<"A" | "B" | "C", string> = {
   A: "Heard on the air at the cache by this instance's own receiving station, with a plausible track.",
   B: "The finder's device location matched the cache when the find was logged.",
@@ -40,17 +47,18 @@ export const TIER_DESC: Record<"A" | "B" | "C", string> = {
 
 /**
  * Trust-tier chip: the tier's name, with the tier letter as a small secondary label when `letter` is set.
- * A find that did not meet its cache's minimum reads as Logged, whatever evidence it had.
+ * A find that did not meet its cache's minimum reads as Logged, whatever evidence it had. Its hint is the tier's
+ * meaning unless `hint` gives another; `null` leaves the plain chip, for a badge inside another control.
  */
 export function TierBadge(props: {
   tier?: "A" | "B" | "C" | null;
   verified?: boolean;
   letter?: boolean;
-  title?: string;
+  hint?: string | null;
 }) {
   const t = props.verified === false ? "C" : (props.tier ?? "C");
   return (
-    <Badge kind={`tier${t}`} title={props.title ?? TIER_DESC[t]}>
+    <Badge kind={`tier${t}`} hint={props.hint === null ? undefined : (props.hint ?? TIER_DESC[t])}>
       {TIER_NAME[t]}
       {props.letter && <span className="badge-sub"> · Tier {t}</span>}
     </Badge>
@@ -61,12 +69,9 @@ export function TierBadge(props: {
  * Callsign control-verified chip: the account proved it controls the licence. It is about the account,
  * not about any find, so it wears the neutral chip with a tick — never a trust-tier colour.
  */
-export function CallVerifiedBadge(props: { label?: string; title?: string }) {
+export function CallVerifiedBadge(props: { label?: string }) {
   return (
-    <Badge
-      kind="callok"
-      title={props.title ?? "You proved you hold this callsign: on the air, through ampr.org, LoTW or the sysop"}
-    >
+    <Badge kind="callok" hint="You proved you hold this callsign: on the air, through ampr.org, LoTW or the sysop">
       <Icon name="check" size={12} /> {props.label ?? "you control this call"}
     </Badge>
   );
@@ -87,14 +92,14 @@ export function licenceLabel(l: { status: string; sourceName?: string }): string
 export function LicenceBadge(props: { licence?: { status: string; sourceName?: string; expiresAt?: number } | null }) {
   const l = props.licence;
   if (!l) return null;
-  const title =
+  const hint =
     l.status === "licensed"
       ? `The ${l.sourceName ?? "public"} register lists this call as licensed. It shows the licence exists, not who uses it.`
       : l.status === "expired"
         ? `The ${l.sourceName ?? "public"} register lists this call, but not as currently licensed.`
         : "No public register this instance imports lists this call. Many countries publish none — this is not an error.";
   return (
-    <Badge kind={l.status === "expired" ? "warn" : undefined} title={title}>
+    <Badge kind={l.status === "expired" ? "warn" : undefined} hint={hint}>
       {licenceLabel(l)}
     </Badge>
   );

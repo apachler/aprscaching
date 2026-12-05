@@ -91,7 +91,7 @@ export function StationPanel(props: {
           {station.roles?.length ? (
             <div className="badges mt-1">
               {station.roles.map((r) => (
-                <Badge key={r} title={ROLE_HINT[r as StationRole]}>
+                <Badge key={r} hint={ROLE_HINT[r as StationRole]}>
                   {ROLE_META[r as StationRole]?.label ?? r}
                 </Badge>
               ))}

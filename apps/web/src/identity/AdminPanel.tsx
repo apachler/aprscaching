@@ -2388,15 +2388,15 @@ function DiscoveredRow(props: { peer: FedPeer; onChanged: () => void; onBlock: (
   return (
     <li className="fed-peer">
       <div className="row">
-        <Badge kind="warn" title="Listed only: nothing is pulled from it until you follow it">
+        <Badge kind="warn" hint="Listed only: nothing is pulled from it until you follow it">
           not followed
         </Badge>
         <span className="mono">{name}</span>
         {d?.onThisNetwork && (
-          <Badge title="It announced itself on this instance's local network (mDNS)">on this network</Badge>
+          <Badge hint="It announced itself on this instance's local network (mDNS)">on this network</Badge>
         )}
         {mismatch && (
-          <Badge kind="dnf" title="A source gave a key fingerprint other than another source's or the pinned key's">
+          <Badge kind="dnf" hint="A source gave a key fingerprint other than another source's or the pinned key's">
             key mismatch
           </Badge>
         )}
@@ -2510,7 +2510,7 @@ function PeerRow(props: {
       <div className="row">
         <Badge
           kind={waiting ? undefined : p.health === "ok" ? "found" : p.health === "error" ? "dnf" : "warn"}
-          title={waiting ? "Found by discovery; never synced until you pick a trust level" : `Last sync ${p.health}`}
+          hint={waiting ? "Found by discovery; never synced until you pick a trust level" : `Last sync ${p.health}`}
         >
           {waiting ? "not enabled" : p.health}
         </Badge>

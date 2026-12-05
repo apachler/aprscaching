@@ -38,7 +38,7 @@ export function TransportBadge(props: { transport?: string | null; direction?: s
   const t = props.transport ? TRANSPORT[props.transport] : undefined;
   if (!t) return null;
   return (
-    <Badge kind={`via via-${t.family}`} title={props.direction === "tx" ? t.tx : t.rx}>
+    <Badge kind={`via via-${t.family}`} hint={props.direction === "tx" ? t.tx : t.rx}>
       {t.label}
     </Badge>
   );
