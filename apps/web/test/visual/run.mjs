@@ -621,6 +621,26 @@ function layoutFindings() {
       );
     }
   }
+  // a hinted badge's target (its box, transparent border included) overlaps no other control: where it does, a tap
+  // there reaches whichever is drawn on top, and axe's target-size counts only the part left uncovered. Controls
+  // are compared within the badge's own panel, sheet or dialog: the map's markers lie under it by design
+  const controls = [...document.querySelectorAll("button, a[href], input, select, textarea, summary")]
+    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .filter(({ r }) => r.width && r.height);
+  for (const { el, r } of controls) {
+    if (!el.matches("button.badge")) continue;
+    const scope = el.closest(".panel, .sheet, dialog") ?? document.body;
+    for (const o of controls) {
+      if (o.el === el || o.el.contains(el) || el.contains(o.el) || !scope.contains(o.el)) continue;
+      const w = Math.min(r.right, o.r.right) - Math.max(r.left, o.r.left);
+      const h = Math.min(r.bottom, o.r.bottom) - Math.max(r.top, o.r.top);
+      if (w > 0.5 && h > 0.5) {
+        const name = (n) => `${n.tagName.toLowerCase()}.${String(n.className).trim().split(/\s+/).join(".")}`;
+        out.push(`${name(el)} "${el.textContent.trim().slice(0, 30)}" overlaps ${name(o.el)} by ${Math.round(h)}px`);
+        break;
+      }
+    }
+  }
   // MapLibre writes a marker's position as the inline transform of the marker's root element, so a stylesheet
   // transform there never applies: a pin's shape is drawn by an element inside it
   const markers = [...document.querySelectorAll(".maplibregl-marker")];

@@ -141,16 +141,16 @@ export function groupStatus(settings: SiteSettingView[]): string {
 }
 
 /** The source badge: its words, its colour and the one line it explains on hover. */
-export function sourceBadge(s: SiteSettingView): { text: string; kind: string; title: string } {
+export function sourceBadge(s: SiteSettingView): { text: string; kind: string; hint: string } {
   if (s.source === "env")
     return {
       text: "Set by the environment",
       kind: "src-env",
-      title: `The environment sets ${s.key}, which wins over this page. Change it there and restart the gateway.`,
+      hint: `The environment sets ${s.key}, which wins over this page. Change it there and restart the gateway.`,
     };
   if (s.source === "site")
-    return { text: "Changed here", kind: "src-site", title: "Saved on this page; Reset to default clears it." };
-  return { text: "Default", kind: "", title: "The built-in default; nothing has changed it." };
+    return { text: "Changed here", kind: "src-site", hint: "Saved on this page; Reset to default clears it." };
+  return { text: "Default", kind: "", hint: "The built-in default; nothing has changed it." };
 }
 
 /** The default as the form shows it beside Reset. */

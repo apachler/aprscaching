@@ -80,6 +80,36 @@
   .badge svg {
     vertical-align: -1px;
   }
+  /* A hinted badge is a button (ui/Badge.tsx) that keeps the chip's look; focus draws the ring a control has.
+     Its target is at least --hit-min tall, and the hit size on touch: a transparent border around the drawn chip.
+     The target takes its own room in the line rather than reaching over the next one, where it would cover a
+     neighbouring control (a badge wrapped below it) and leave neither a whole target. A border, not the ::after
+     extension of hittarget.css: the Phosphor theme draws the chip's brackets with ::before and ::after. */
+  button.badge {
+    --ctl-min-h: 0px; /* keeps the chip's drawn size: the transparent border is its target */
+    --badge-target: var(--hit-min);
+    /* a quarter of the target on each side where the line height is not a unit */
+    --badge-reach: calc(var(--badge-target) / 4);
+    border: none;
+    border-block: var(--badge-reach) solid transparent;
+    background-clip: padding-box;
+    cursor: help;
+  }
+  /* exactly the target where the line height is a unit */
+  @supports (block-size: 1lh) {
+    button.badge {
+      --badge-reach: max(0px, (var(--badge-target) - 1lh) / 2);
+    }
+  }
+  @media (pointer: coarse) {
+    button.badge {
+      --badge-target: var(--hit);
+    }
+  }
+  button.badge:focus-visible {
+    outline: 2px solid var(--heading);
+    outline-offset: 2px;
+  }
   .badge-sub {
     opacity: 0.8;
   }

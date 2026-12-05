@@ -221,13 +221,14 @@ export function Conversations(props: {
   );
 }
 
-function StateBadge(props: { state?: ItemState; tries?: number }) {
+/** `inControl` for a badge drawn inside a button, which takes no hint of its own. */
+function StateBadge(props: { state?: ItemState; tries?: number; inControl?: boolean }) {
   if (!props.state) return null;
   const s = STATE[props.state];
   // a message its radio repeated says how often it went out
   const tries = props.tries && props.tries > 1 ? props.tries : 0;
   return (
-    <Badge kind={s.kind} title={tries ? `${s.hint}. Sent ${tries} times.` : s.hint}>
+    <Badge kind={s.kind} hint={props.inControl ? undefined : tries ? `${s.hint}. Sent ${tries} times.` : s.hint}>
       {tries ? `${s.label} · ${tries}×` : s.label}
     </Badge>
   );
@@ -248,7 +249,7 @@ function ThreadLink(props: { t: Thread; fmt: ReturnType<typeof useFmt>; onOpen: 
             {t.items.length} message{t.items.length === 1 ? "" : "s"}
           </span>
         </span>
-        {t.last.dir === "out" && <StateBadge state={t.last.state} tries={t.last.tries} />}
+        {t.last.dir === "out" && <StateBadge state={t.last.state} tries={t.last.tries} inControl />}
         <span className="muted msg-when">{props.fmt.ago(t.last.ts)}</span>
       </span>
       <span className="comment msg-body">
@@ -280,7 +281,7 @@ function ThreadRow(props: {
           )}
         </span>
         {it.viaMailbox ? (
-          <Badge title={TERMS.mailbox}>Mailbox</Badge>
+          <Badge hint={TERMS.mailbox}>Mailbox</Badge>
         ) : (
           <TransportBadge transport={it.transport} direction={it.dir === "out" ? "tx" : "rx"} />
         )}

@@ -274,11 +274,12 @@ function MapBand(props: { onExplore: () => void }) {
           sizes="100vw"
           alt="The live map around Graz: caches of several types over the street map"
         />
+        {/* the callouts are hidden from assistive tech, so their badges take no hint and no focus */}
         <span className="landing-callout c1" aria-hidden="true">
-          <TierBadge tier="A" /> Schlossberg clock tower
+          <TierBadge tier="A" hint={null} /> Schlossberg clock tower
         </span>
         <span className="landing-callout c2" aria-hidden="true">
-          <TierBadge tier="B" /> Morse in the Stadtpark
+          <TierBadge tier="B" hint={null} /> Morse in the Stadtpark
         </span>
       </div>
       <div className="landing-band-copy">
@@ -347,17 +348,18 @@ function Trust() {
     <section className="landing-section" id="trust" aria-labelledby="trust-h">
       <p className="landing-eyebrow">The trust model</p>
       <h2 id="trust-h">Every find says how it was confirmed</h2>
+      {/* each tier's words sit beside its badge, so the badges are plain chips */}
       <ol className="landing-tiers">
         <li>
-          <TierBadge tier="C" />
+          <TierBadge tier="C" hint={null} />
           <p>On record. Nothing independent placed the finder at the cache.</p>
         </li>
         <li>
-          <TierBadge tier="B" />
+          <TierBadge tier="B" hint={null} />
           <p>The finder's own device was at the cache when the find was logged.</p>
         </li>
         <li>
-          <TierBadge tier="A" />
+          <TierBadge tier="A" hint={null} />
           <p>The instance's own receiver heard the finder on the air there. A copy from the internet never counts.</p>
         </li>
       </ol>

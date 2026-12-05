@@ -169,7 +169,7 @@ export function ExclusionsAdmin() {
                 <span>
                   <span className="mono">{r.callsign}</span> <Badge>{exclusionCategoryLabel(r.category)}</Badge>{" "}
                   {r.held && (
-                    <Badge kind="warn" title="An account here holds this call">
+                    <Badge kind="warn" hint="An account here holds this call">
                       account
                     </Badge>
                   )}

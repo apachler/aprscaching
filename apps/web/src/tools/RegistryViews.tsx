@@ -148,11 +148,11 @@ export function useToolRegistries() {
 
 const scopeBadge = (reg: ToolRegistryEntry) =>
   reg.scope === "account" ? (
-    <Badge kind="warn" title="Added by you, not checked by this instance">
+    <Badge kind="warn" hint="Added by you, not checked by this instance">
       yours
     </Badge>
   ) : (
-    <Badge title="Configured by this instance's sysop">instance</Badge>
+    <Badge hint="Configured by this instance's sysop">instance</Badge>
   );
 
 /** A listing matches the filter when its name, title or description contains every word of it. */
@@ -302,7 +302,7 @@ function RegistryBody(props: {
           {x.sources.length > 1 && <div className="muted fine">Listed by {x.sources.join(", ")}</div>}
         </div>
         {props.installed.has(x.entry.name) ? (
-          <Badge kind="found" title="This tool is in your tools above">
+          <Badge kind="found" hint="This tool is in your tools above">
             Installed
           </Badge>
         ) : (
@@ -486,7 +486,7 @@ export function RegistryRow(props: {
   return (
     <div className="tool-row">
       <div className="tool-meta">
-        <strong>{r.label}</strong> {r.builtin && <Badge title="Bundled with every release">bundled</Badge>}
+        <strong>{r.label}</strong> {r.builtin && <Badge hint="Bundled with every release">bundled</Badge>}
         <div className="muted fine mono reg-url">{r.spec}</div>
         <div className="fine">
           <Fingerprint value={fp} />

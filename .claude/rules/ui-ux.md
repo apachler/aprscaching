@@ -129,10 +129,11 @@ group does.
 - **Dialog (modal)** — a focused decision/confirm; MUST trap focus and be dismissible. Use
   sparingly.
 - **Popover** — lightweight contextual menu/tooltip anchored to a control.
-- **Hint** — the one-line "what does this do" for a control (`Hint`, or `hint=` on `Button`, `title=` on `Badge`),
-  shown on hover and keyboard focus and read through `aria-describedby`; **InfoTip** is the small "i" button that
-  explains a term or a group on hover, focus and tap. Never the bare `title` attribute alone (no touch, no
-  keyboard).
+- **Hint** — the one-line "what does this do" for a control (`Hint`, or `hint=` on `Button`), shown on hover and
+  keyboard focus and read through `aria-describedby`. A `Badge` with `hint=` is a focusable button whose one action
+  is its hint, shown on hover, keyboard focus and tap; a hinted Badge never sits inside another button or link (it
+  stays a plain chip there). **InfoTip** is the small "i" button that explains a term or a group on hover, focus
+  and tap. Never the bare `title` attribute alone (no touch, no keyboard).
 - **Disclosure / accordion** — collapse secondary content (Advanced, group sections). MUST be a
   real `<button>`-driven disclosure, never a CSS-only `:target` hack (see css.md).
 

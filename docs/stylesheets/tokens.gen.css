@@ -219,6 +219,7 @@
     --dock-w-detail: 392px;
     --dock-w-broad: 640px;
     --hit: 44px;
+    --hit-min: 24px;
     --ctl-min-h: 0px;
 
     --density-fs: var(--text-body);

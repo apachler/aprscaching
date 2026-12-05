@@ -44,7 +44,7 @@ export function RemoteCachePanel(props: { cache: MapCache; onClose: () => void }
       <p className="federated">
         <Icon name="link" size={16} className="lead-ic" /> mirrored from <strong>{c.origin}</strong>
         {c.originTrust === "unvetted" && (
-          <Badge kind="warn" title="This instance's sysop has not vetted the instance this cache comes from">
+          <Badge kind="warn" hint="This instance's sysop has not vetted the instance this cache comes from">
             unvetted
           </Badge>
         )}

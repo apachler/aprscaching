@@ -186,7 +186,7 @@ function SettingRow(props: { setting: SiteSettingView; onSaved: (s: SiteSettingV
         </fieldset>
       )}
       <div className="iset-meta">
-        <Badge kind={badge.kind} title={badge.title}>
+        <Badge kind={badge.kind} hint={badge.hint}>
           {badge.text}
         </Badge>
         {s.source === "site" && s.stored && (
