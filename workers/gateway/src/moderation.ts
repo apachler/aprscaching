@@ -785,8 +785,8 @@ async function handleAccountSearch(req: Request, env: Env): Promise<Response> {
     ).results;
   }
   const accounts = await Promise.all(rows.map((r) => accountSummary(env, r)));
-  // the suspended list also names the calls whose account was erased while suspended: no account, only the
-  // call, the category and the end
+  // the suspended list also names the control-verified calls whose account was erased while suspended: no
+  // account, only the call, the category and the end
   const erased = suspendedOnly
     ? (
         await env.DB.prepare(

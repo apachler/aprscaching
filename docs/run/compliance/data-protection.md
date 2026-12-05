@@ -81,9 +81,10 @@ Reports other people filed about the person stay out, because they would name th
   addressed to the person.
 - **Kept, without the reporter:** the reports the person filed stay with the sysop, with the reporter's account
   and call removed.
-- **Kept while it holds:** a suspension in force leaves one record per base callsign the account held: the
-  callsign, the category and the end date, with no account and no reason text
-  ([Moderation records](#moderation-records)). A callsign that already carries a longer suspension keeps it.
+- **Kept while it holds:** a suspension in force leaves one record per base callsign the account had
+  control-verified: the callsign, the category and the end date, with no account and no reason text
+  ([Moderation records](#moderation-records)). A callsign that already carries a longer suspension keeps it. A
+  callsign the account held unverified keeps nothing and is free for its licensee.
 - **Kept as a record:** the audit log rows about the person's account and content
   ([Moderation records](#moderation-records)).
 - **Cleared:** the call and its SSIDs as the IGate of other people's finds, positions, stations and radio commands
@@ -127,10 +128,10 @@ signed account-move record points attribution at the new instance across the net
 | Federation records no neighbour supplied, listed for the sysop | 90 days unseen, 30 days after marked seen; a missing tombstone is never given up | fixed |
 | Media objects queued for deletion | until the object store deletes them, retried nightly | — |
 | Open moderation reports | until the sysop resolves them | — |
-| Resolved reports and the audit log | 730 days, pruned nightly; the log rows of a suspension in force stay while it holds, also on an erased account's callsigns | `MODERATION_RETENTION_DAYS` |
+| Resolved reports and the audit log | 730 days, pruned nightly; the log rows of a suspension in force stay while it holds, also on an erased account's control-verified callsigns | `MODERATION_RETENTION_DAYS` |
 | Callsign claims and the holder-change trail | 1 year after the claim ends or the change | fixed |
 | Email sign-in and confirmation links | 1 day after use, else 2 days after they were sent | fixed |
-| A suspension's record on an erased account's callsigns | until the suspension ends or the sysop lifts it | — |
+| A suspension's record on an erased account's control-verified callsigns | until the suspension ends or the sysop lifts it | — |
 | An excluded station's record: the callsign, the reason and the date | until the sysop lifts the exclusion | — |
 | A member's profile picture, uploaded to the instance | until the member replaces or removes it, a moderation removal clears the profile, or the member is erased | — |
 | A member's own tool registries, and the copies of their files the instance fetched for them | until the member removes them or is erased; a copy is refreshed hourly while in use | `TOOL_REGISTRIES_PLAYERS`, `TOOL_REGISTRIES_PROXY` |
@@ -166,11 +167,12 @@ They never federate.
 - **Retention:** the nightly job deletes a resolved report and an audit log row after `MODERATION_RETENTION_DAYS`
   (730 by default). An open report stays until you resolve it, and the log rows of a suspension in force stay
   while it holds, since they record why. That holds also after the account is erased, as long as the suspension
-  lasts on its callsigns.
+  lasts on its control-verified callsigns.
 - **A suspension** holds the account, the reason, the category and the end. When the account is erased while
-  it is suspended, only the callsign, the category and the end date stay, so the person cannot come back under
-  the same callsign before the suspension ends. That record is deleted at the end date, or when the sysop lifts
-  it; an open-ended suspension keeps it until it is lifted.
+  it is suspended, only the callsign, the category and the end date stay, on each callsign the account had
+  control-verified, so the person cannot come back under the same callsign before the suspension ends. A
+  callsign it held unverified keeps nothing and is free for its licensee. That record is deleted at the end
+  date, or when the sysop lifts it; an open-ended suspension keeps it until it is lifted.
 - **A report email** goes to `OPERATOR_EMAIL` through the configured email provider, with the item, the
   category, the reporter's words and the reporter's call.
 - **A removal or suspension notice** goes to the person concerned as an in-app alert, by push where configured,

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A suspension outlives the erasure of its account: erasure removes the account and everything tied to it, and
-// leaves on each base call it held only the call, the reason category and the end. Until the suspension ends or
-// the sysop lifts it, no registration, addition, switch or claim takes the call.
+// leaves on each base call it had control-verified only the call, the reason category and the end. Until the
+// suspension ends or the sysop lifts it, no registration, addition, switch or claim takes the call. A call it held
+// unverified is freed, so its licensee can claim it.
 import { describe, it, expect } from "vitest";
 import { accountActionDigest, accountActionMessage } from "@aprscaching/shared";
 import { runScheduled } from "@aprscaching/gateway/app";
-import { authEnv, call, emailSignup, operatorVerify, type Res } from "./helpers/authflow.js";
+import { authEnv, call, emailSignup, markCallVerified, operatorVerify, type Res } from "./helpers/authflow.js";
 import { newFedKey } from "./helpers/fedpeer.js";
 import type { Env } from "@aprscaching/gateway/env";
 
@@ -53,6 +54,8 @@ describe("a suspension outlives the erasure of its account", () => {
     expect((await call(w.env, "POST", "/auth/callsigns", { callsign: "DL2BAD" }, { cookie: bad.cookie })).status).toBe(
       200,
     );
+    await markCallVerified(w.env, "DL1BAD");
+    await markCallVerified(w.env, "DL2BAD");
     const s = await sysopCall(w, "POST", "/accounts/DL1BAD/suspend", {
       reason: "harassed others",
       category: "offensive",
@@ -116,6 +119,7 @@ describe("a suspension outlives the erasure of its account", () => {
   it("ends with a dated suspension, and the nightly prune drops the record", async () => {
     const w = await world();
     await user(w.env, "DL1TMP");
+    await markCallVerified(w.env, "DL1TMP");
     const until = nowS() + 3600;
     await sysopCall(w, "POST", "/accounts/DL1TMP/suspend", { reason: "cool down", category: "spam", until });
     expect((await signedErase(w.env, "DL1TMP")).status).toBe(200);
@@ -129,9 +133,35 @@ describe("a suspension outlives the erasure of its account", () => {
     expect((await emailSignup(w.env, "new@example.test", "DL1TMP", nextIp())).status).toBe(200);
   });
 
+  it("keeps the verified calls and frees the ones the account held unverified", async () => {
+    const w = await world();
+    const bad = await user(w.env, "DL1VER");
+    for (const c of ["DL2UNV", "DL3UNV"])
+      expect((await call(w.env, "POST", "/auth/callsigns", { callsign: c }, { cookie: bad.cookie })).status).toBe(200);
+    await markCallVerified(w.env, "DL1VER");
+    await sysopCall(w, "POST", "/accounts/DL1VER/suspend", { reason: "harassed others", category: "offensive" });
+    expect((await signedErase(w.env, "DL1VER")).status).toBe(200);
+    const rows = (await w.env.DB.prepare("SELECT callsign FROM callsign_suspensions").all<{ callsign: string }>())
+      .results;
+    expect(rows.map((r) => r.callsign)).toEqual(["DL1VER"]);
+    // the verified call stays refused; the unverified ones go to whoever adds or registers them
+    expect((await emailSignup(w.env, "fresh@example.test", "DL1VER", nextIp())).status).toBe(403);
+    const other = await user(w.env, "DL1OTH");
+    expect(
+      (await call(w.env, "POST", "/auth/callsigns", { callsign: "DL2UNV" }, { cookie: other.cookie })).status,
+    ).toBe(200);
+    expect((await emailSignup(w.env, "dl3@example.test", "DL3UNV", nextIp())).status).toBe(200);
+    const list = await sysopCall(w, "GET", "/accounts?suspended=1");
+    expect(list.data.erasedCalls.map((c: { callsign: string }) => c.callsign)).toEqual(["DL1VER"]);
+  });
+
   it("leaves nothing behind when the account was not suspended", async () => {
     const w = await world();
-    await user(w.env, "DL1OK");
+    const ok = await user(w.env, "DL1OK");
+    expect((await call(w.env, "POST", "/auth/callsigns", { callsign: "DL2OK" }, { cookie: ok.cookie })).status).toBe(
+      200,
+    );
+    await markCallVerified(w.env, "DL1OK");
     expect((await signedErase(w.env, "DL1OK")).status).toBe(200);
     expect(await count(w.env, "callsign_suspensions")).toBe(0);
   });

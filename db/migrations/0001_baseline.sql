@@ -1726,9 +1726,10 @@ CREATE TABLE account_suspensions (
 );
 
 -- A suspension outlives the erasure of its account. Erasure removes the account and everything tied to it,
--- and leaves this minimal record per base call it held: the call, the reason category and the end. No free
--- text and no account id. While it holds, no account registers, adds, switches to or claims the call; it is
--- deleted when the suspension ends (nightly prune) or when the sysop lifts it.
+-- and leaves this minimal record per base call it had control-verified (a call it held unverified is freed for
+-- its licensee): the call, the reason category and the end. No free text and no account id. While it holds, no
+-- account registers, adds, switches to or claims the call; it is deleted when the suspension ends (nightly prune)
+-- or when the sysop lifts it.
 CREATE TABLE callsign_suspensions (
   callsign TEXT PRIMARY KEY,                      -- base call
   category TEXT NOT NULL,                         -- spam | offensive | unsafe | copyright | other

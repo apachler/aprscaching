@@ -243,9 +243,9 @@ function purposes(env: Env): string {
   in, the reporter's call) and the operator's record of each moderation action and suspension, kept to answer
   abuse (legitimate interest, Art. 6(1)(f)). A settled report and the record of an action are deleted after
   ${moderationKeepDays(env)} days; an open report stays until it is settled, and the record of a suspension while it
-  holds. If you erase your account while it is suspended, your callsigns keep a record of
+  holds. If you erase your account while it is suspended, each callsign you had control-verified keeps a record of
   the suspension (the callsign, its category and its end, nothing else) until it ends or the operator lifts it, so
-  they cannot be registered again before then. Your export includes the actions about your account; who reported
+  it cannot be registered again before then; a callsign you held without verifying it keeps nothing. Your export includes the actions about your account; who reported
   you is not shown to you.</p>
 
 <h3>Callsign changes</h3>

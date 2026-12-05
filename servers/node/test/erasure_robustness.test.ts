@@ -409,22 +409,28 @@ describe("a suspension outlives erasure whole", () => {
     });
   });
 
-  it("keeps the audit row saying why while the suspension of an erased account's call lasts", async () => {
-    const env = authEnv();
-    await person(env, "DL1WHY");
+  /** Suspend `cs`, then erase its account by an email-link session, as the person can while suspended. */
+  async function suspendAndErase(env: Env, cs: string) {
     await call(
       env,
       "POST",
-      "/api/admin/moderation/accounts/DL1WHY/suspend",
+      `/api/admin/moderation/accounts/${cs}/suspend`,
       { reason: "harassed others", category: "offensive" },
       OP,
     );
     const start = await call(env, "POST", "/auth/email/start", {
-      email: "dl1why@example.test",
+      email: `${cs.toLowerCase()}@example.test`,
       purpose: "account-data",
     });
     const open = await call(env, "POST", "/auth/email/verify", { token: start.data.devToken });
     expect((await call(env, "POST", "/api/account/me/delete", {}, { cookie: open.cookie })).status).toBe(200);
+  }
+
+  it("keeps the audit row saying why while the suspension of an erased account's verified call lasts", async () => {
+    const env = authEnv();
+    await person(env, "DL1WHY");
+    await markCallVerified(env, "DL1WHY");
+    await suspendAndErase(env, "DL1WHY");
     await exec(env, "UPDATE moderation_log SET at = 1");
     await runScheduled(env);
     expect(await n(env, "SELECT COUNT(*) AS n FROM moderation_log WHERE action='suspend' AND target_id='DL1WHY'")).toBe(
@@ -435,6 +441,16 @@ describe("a suspension outlives erasure whole", () => {
     await exec(env, "UPDATE moderation_log SET at = 1");
     await runScheduled(env);
     expect(await n(env, "SELECT COUNT(*) AS n FROM moderation_log")).toBe(0);
+  });
+
+  it("frees an erased account's unverified call, and its audit row ages out like any other", async () => {
+    const env = authEnv();
+    await person(env, "DL1UNV");
+    await suspendAndErase(env, "DL1UNV");
+    expect(await n(env, "SELECT COUNT(*) AS n FROM callsign_suspensions")).toBe(0);
+    await exec(env, "UPDATE moderation_log SET at = 1");
+    await runScheduled(env);
+    expect(await n(env, "SELECT COUNT(*) AS n FROM moderation_log WHERE target_id='DL1UNV'")).toBe(0);
   });
 });
 
