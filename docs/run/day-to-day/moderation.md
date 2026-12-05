@@ -76,7 +76,7 @@ copy. Ask their sysops to remove it.
 ## Suspend an account
 
 1. Open **Instance admin → Accounts**, pick **Look up** and search by callsign or email. **Suspended** lists
-   the accounts suspended now, and the callsigns of suspended accounts that were erased.
+   the accounts suspended now, and the control-verified callsigns of suspended accounts that were erased.
 2. Open the account. It shows its callsigns, its email, open reports about it, its latest content of every kind
    with **Remove…** on each, and the actions taken so far.
 3. Select **Suspend…**, give a reason, pick how long (a number of days, or until you lift it) and pick a

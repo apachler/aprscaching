@@ -81,9 +81,10 @@ Reports other people filed about the person stay out, because they would name th
   addressed to the person.
 - **Kept, without the reporter:** the reports the person filed stay with the sysop, with the reporter's account
   and call removed.
-- **Kept while it holds:** a suspension in force leaves one record per base callsign the account held: the
-  callsign, the category and the end date, with no account and no reason text
-  ([Moderation records](#moderation-records)). A callsign that already carries a longer suspension keeps it.
+- **Kept while it holds:** a suspension in force leaves one record per base callsign the account had
+  control-verified: the callsign, the category and the end date, with no account and no reason text
+  ([Moderation records](#moderation-records)). A callsign that already carries a longer suspension keeps it. A
+  callsign the account held unverified keeps nothing and is free for its licensee.
 - **Kept as a record:** the audit log rows about the person's account and content
   ([Moderation records](#moderation-records)).
 - **Cleared:** the call and its SSIDs as the IGate of other people's finds, positions, stations and radio commands
