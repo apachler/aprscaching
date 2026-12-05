@@ -289,7 +289,7 @@ A cache the sysop removed answers `410` on `/api/caches/:id`, `/logs`, `/media` 
 | POST | `/api/admin/moderation/reports/:id` | Resolve or reopen a report: `{ status: "resolved" \| "open", note? }` | sysop or x-operator-secret |
 | POST | `/api/admin/moderation/remove` | Take one item down: `{ kind, id, reason, reportId? }`, `kind` as in `/api/reports`, `reason` 3–500 characters. A cache is archived and hidden, a profile loses its self-written fields, everything else is deleted; open reports on the item are resolved. → `{ ok, kind, id, tombstones }`; `404` for an item already gone, `409` for a cache already removed | sysop or x-operator-secret |
 | POST | `/api/admin/moderation/restore` | Bring a removed cache back, disabled: `{ kind: "cache", id, reason }` | sysop or x-operator-secret |
-| GET | `/api/admin/moderation/accounts?q=` · `?suspended=1` | Find accounts by callsign prefix or email (at least two characters), or list the suspended ones: `{ accounts: [{ callsign, calls, email, createdAt, suspended, operator }] }`; the suspended list adds `erasedCalls: [{ callsign, category, until, at }]`, the calls of suspended accounts that were erased | sysop or x-operator-secret |
+| GET | `/api/admin/moderation/accounts?q=` · `?suspended=1` | Find accounts by callsign prefix or email (at least two characters), or list the suspended ones: `{ accounts: [{ callsign, calls, email, createdAt, suspended, operator }] }`; the suspended list adds `erasedCalls: [{ callsign, category, until, at }]`, the control-verified calls of suspended accounts that were erased | sysop or x-operator-secret |
 | GET | `/api/admin/moderation/accounts/:call` | One account: `{ account, openReports, content: [{ kind, id, label, preview, at, … }], actions }`, its latest 50 items of each kind and the moderation actions about it | sysop or x-operator-secret |
 | POST | `/api/admin/moderation/accounts/:call/suspend` · `/unsuspend` | Suspend `{ reason, category, until? }` (`category` one of the report categories; `until` a future unix time, empty holds until lifted) · lift `{ reason }`, which also frees the call of an erased account. An operator's account answers `409` | sysop or x-operator-secret |
 | GET · POST | `/api/admin/exclusions` | The excluded stations, newest first: `{ exclusions: [{ callsign, category, createdAt, createdBy, held }] }` · exclude one `{ callsign, category }` (`category` one of `objection`, `erasure`, `other`; an SSID is dropped), which deletes the station's stored rows → `201 { ok, callsign, category, held, purged }`; `409` for a call already excluded or the service call | sysop or x-operator-secret |
@@ -375,8 +375,8 @@ A suspended account signs in nowhere: the passkey finishes, the email link and t
 `{ error, suspended: { reason, until } }` and issue no session. Its existing sessions end when the sysop
 suspends it, and a request carrying one acts as signed out. Export and erasure stay open to it through a
 signed-body request, or through a data link: `POST /auth/email/start` with `purpose: "account-data"` mails a link
-whose session reaches `/api/account/me/export` and `/delete` and nothing else. Once a suspended account is erased, registering, adding, switching to or claiming any of
-its base calls answers `403` with `reason: "suspended"` and
+whose session reaches `/api/account/me/export` and `/delete` and nothing else. Once a suspended account is erased, registering, adding, switching to or claiming any
+of the base calls it had control-verified answers `403` with `reason: "suspended"` and
 `this callsign is suspended on this instance[ until <date>]: <category>` until the suspension ends.
 
 ## BBS

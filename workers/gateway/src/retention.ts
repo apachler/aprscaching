@@ -182,7 +182,8 @@ export async function pruneOperational(env: Env, now: number, bulletinLifetimeS:
     "SELECT rowid FROM watch_alerts WHERE seen = 0 AND ts < ?",
     now - UNSEEN_ALERT_KEEP_S,
   );
-  // The record a suspension leaves on an erased account's calls lasts exactly as long as the suspension.
+  // The record a suspension leaves on an erased account's control-verified calls lasts exactly as long as the
+  // suspension.
   await pruneBounded(
     env,
     "callsign_suspensions",

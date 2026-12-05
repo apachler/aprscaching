@@ -192,6 +192,7 @@ describe("a suspension that outlived the erasure of its account", () => {
   it("still keeps the call off the BBS through the packet BBS box", async () => {
     const w = await world();
     await user(w.env, "DL1ERS");
+    await markCallVerified(w.env, "DL1ERS"); // only a control-verified call keeps the record
     expect((await suspend(w, "DL1ERS")).status).toBe(200);
     expect((await signedErase(w.env, "DL1ERS")).status).toBe(200);
     const post = await boxCall(
