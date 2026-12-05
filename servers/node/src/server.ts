@@ -9,7 +9,8 @@
  * Run: `pnpm --filter @aprscaching/node-gateway start`  (env: PORT, DB_PATH, INGEST_SECRET, OPERATOR_SECRET, …)
  * WEB_DIST (the built apps/web/dist) makes it serve the SPA on the same origin too, with no proxy in front.
  * HTTPS_PORT with TLS_CERT/TLS_KEY adds an https listener beside the plain one (listen.ts); SIGHUP reloads
- * its certificate. GATEWAY_SOCKET adds a Unix socket for the local callers that carry a secret (unixsocket.ts).
+ * its certificate, and HSTS opts that listener into Strict-Transport-Security. GATEWAY_SOCKET adds a Unix socket
+ * for the local callers that carry a secret (unixsocket.ts).
  */
 import type http from "node:http";
 import type https from "node:https";
@@ -19,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 // listen.ts loads the gateway's app module, which must evaluate before any of its submodules below:
 // the gateway's modules import each other in a cycle that only resolves from app's side.
-import { createGatewayServer, listenTcp, readTls, reloadTls, tlsFromEnv } from "./listen.js";
+import { createGatewayServer, hstsFromEnv, listenTcp, readTls, reloadTls, tlsFromEnv } from "./listen.js";
 import { federationConfigError } from "@aprscaching/gateway/federation";
 import { stringEnvFrom, type Env } from "@aprscaching/gateway/env";
 import { validateConfig } from "@aprscaching/shared";
@@ -77,6 +78,12 @@ if (!TLS_CONFIG.ok) {
   process.exit(1);
 }
 const TLS = TLS_CONFIG.tls;
+// Boot guard: an HSTS value the listener cannot send must not boot as no HSTS at all.
+const HSTS_CONFIG = hstsFromEnv(process.env);
+if (!HSTS_CONFIG.ok) {
+  console.error("FATAL: %s", HSTS_CONFIG.error);
+  process.exit(1);
+}
 
 // Boot guard: a registry whose authority key is not pinned cannot be verified, and federation
 // would otherwise run on whatever DNS says. Refuse to start instead of failing open.
@@ -133,7 +140,7 @@ if (TLS) {
     process.exit(1);
   }
   env.HTTPS_LISTENER_PORT = String(TLS.port);
-  secure = createGatewayServer({ ...listenerBase, tls: pair }) as https.Server;
+  secure = createGatewayServer({ ...listenerBase, tls: pair, hsts: HSTS_CONFIG.hsts }) as https.Server;
   await listenOrExit(secure, TLS.port, "https");
   console.log("APRScaching node-gateway https on %s:%s", HOST ?? "", TLS.port);
   // A re-issued certificate (a hotspot that came back on another address) loads without a restart.

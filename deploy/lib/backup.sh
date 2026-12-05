@@ -14,7 +14,7 @@ BACKUP_FORMAT="aprscaching-backup/1"
 MIGRATIONS_DIR_LOCAL="$DEPLOY_DIR/../db/migrations"
 
 # Settings that describe this host rather than the instance: a restore keeps the target's own.
-BACKUP_HOST_KEYS=" INGEST_URL DB_PATH PORT MEDIA_DIR MIGRATIONS_DIR WEB_DIST HTTPS_PORT TLS_CERT TLS_KEY TLS_CA_CERT DOMAIN TUNNEL_TOKEN HOST DATA_DIR BOX_ID BOX_KEY TRUST_PROXY TRUST_CF "
+BACKUP_HOST_KEYS=" INGEST_URL DB_PATH PORT MEDIA_DIR MIGRATIONS_DIR WEB_DIST HTTPS_PORT TLS_CERT TLS_KEY TLS_CA_CERT HSTS DOMAIN TUNNEL_TOKEN HOST DATA_DIR BOX_ID BOX_KEY TRUST_PROXY TRUST_CF "
 
 # bk_tmpdir VAR: a temporary directory, owner-only, in VAR, removed when the command exits however it exits.
 bk_tmpdir() {

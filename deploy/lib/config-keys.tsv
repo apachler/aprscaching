@@ -273,6 +273,7 @@ HTTPS_PORT	int	server,pocket			0	0	selfhost,baremetal,pocket	Port of the optiona
 TLS_CERT	string	server,pocket			0	0	selfhost,baremetal,pocket	PEM certificate, with its chain, for the https listener	
 TLS_KEY	string	server			0	0	selfhost,baremetal,pocket	PEM private key for the https listener	
 TLS_CA_CERT	string	server			0	0	selfhost,baremetal,pocket	CA certificate offered for download at /pocket-ca.crt	
+HSTS	string	server	off		0	0	selfhost,baremetal,pocket	Strict-Transport-Security on the https listener: off, on (one year) or a max-age in seconds	
 LICENCE_SOURCES	list	licence			0	0	selfhost,baremetal,ingest-box,pocket,desktop	Licence registers to import, comma-separated (fcc, ised, acma, at, de or all)	
 BASE	url	licence	http://127.0.0.1:8787		0	0	selfhost,baremetal,ingest-box,pocket,desktop	Gateway the licence importer sends to	
 HOST	string	server,desktop			0	0	selfhost,baremetal,pocket,desktop	Address the server listens on; 127.0.0.1 behind a proxy on this machine, unset for every interface	

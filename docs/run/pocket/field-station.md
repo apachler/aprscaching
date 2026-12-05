@@ -69,6 +69,8 @@ bash ~/aprscaching/deploy/pocket/signin-link.sh --hotspot <THEIR CALL> # a link 
 - **The visitor's browser** warns until the visitor accepts the certificate once, or installs the CA from
   `http://<hotspot address>:8787/pocket-ca.crt`. `status.sh` prints its fingerprint. Chrome and Brave trust an
   installed CA; Firefox for Android only with *Use third party CA certificates* in its secret settings.
+- **Leave `HSTS` off.** A browser that has seen HSTS refuses the warning and the plain port, so a visitor
+  without the CA could not reach the station at all. See [`HSTS`](../../reference/configuration.md#gateway-core-instance).
 - **Several private addresses.** `signin-link.sh --hotspot --ip <address>` names the one the visitor uses.
 - **Turn it off** with `tls.sh --disable` before anyone else operates the station. The CA stays for next time.
 

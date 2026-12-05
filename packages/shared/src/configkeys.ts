@@ -463,6 +463,7 @@ export const CONFIG_KEYS = {
   TLS_CERT: { type: "string", units: ["server", "pocket"], shapes: ["selfhost", "baremetal", "pocket"] },
   TLS_KEY: { type: "string", units: ["server"], shapes: ["selfhost", "baremetal", "pocket"] },
   TLS_CA_CERT: { type: "string", units: ["server"], shapes: ["selfhost", "baremetal", "pocket"] },
+  HSTS: { type: "string", units: ["server"], default: "off", shapes: ["selfhost", "baremetal", "pocket"] },
   LICENCE_SOURCES: { type: "list", units: ["licence"] },
   BASE: { type: "url", units: ["licence"], default: "http://127.0.0.1:8787" },
   HOST: { type: "string", units: ["server", "desktop"] },
