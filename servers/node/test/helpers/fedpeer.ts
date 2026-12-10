@@ -3,17 +3,11 @@
 // migrated SQLite, reached through a stubbed global fetch keyed by origin. A test can patch a
 // descriptor or route a peer's sync pages to an instance holding a different key, which is how a
 // hijacked or impersonating peer looks from the outside.
-import Database from "better-sqlite3";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { vi } from "vitest";
-import { makeD1 } from "../../src/d1.js";
-import { migrate } from "../../src/migrate.js";
 import { handle } from "@aprscaching/gateway/app";
+import { freshDb } from "./db.js";
 import { SIG_DOMAIN } from "@aprscaching/shared";
 import type { Env } from "@aprscaching/gateway/env";
-
-const MIGRATIONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../db/migrations");
 
 const b64 = (buf: ArrayBuffer) => Buffer.from(buf).toString("base64");
 const b64url = (buf: ArrayBuffer) => Buffer.from(buf).toString("base64url");
@@ -61,11 +55,7 @@ export async function signedRegistry(
   return { entries, at, sig };
 }
 
-export function freshDb(): { sqlite: Database.Database; DB: ReturnType<typeof makeD1> } {
-  const sqlite = new Database(":memory:");
-  migrate(sqlite, MIGRATIONS);
-  return { sqlite, DB: makeD1(sqlite) };
-}
+export { freshDb };
 
 /** An instance env over its own database (or a shared one, to model one instance with two keys). */
 export function instanceEnv(instance: string, key: FedKey | null, extra: Record<string, unknown> = {}, db?: unknown) {
