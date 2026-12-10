@@ -4,7 +4,7 @@
 // that moment, so it gets the verification it would have had if sent at once. Outside the bounds the find
 // time is the receive time and the log keeps the reason. A FOUND sent over the air through the player's own
 // browser bridge is a signed batch too, and its time is held to the same bounds.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { authorshipMessage, ingestMessage, sha256Hex, stableStringify, SIG_DOMAIN } from "@aprscaching/shared";
 import { FIND_FEED } from "@aprscaching/gateway/federation";
 import { instanceEnv, serve } from "./helpers/fedpeer.js";
@@ -18,7 +18,17 @@ const LAT = 47.0707;
 const LON = 15.4395;
 const H = 3600;
 const DAY = 24 * H;
+/** Every clock read, the test's and the gateway's (`nowS()`), sees one frozen second: a receive time is then
+ *  that second exactly, however long the request took on a busy machine. */
+const T0 = 1_800_000_000;
 const now = () => Math.floor(Date.now() / 1000);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(T0 * 1000);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 const b64u = (b: ArrayBuffer) => Buffer.from(b).toString("base64url");
 
 let seq = 0;
@@ -97,7 +107,7 @@ describe("a signed field time", () => {
     const r = await row(late);
     expect(r?.ts).toBe(at);
     expect(r?.field_time_rejected).toBeNull();
-    expect(r!.received_at - now()).toBeLessThanOrEqual(1);
+    expect(r?.received_at).toBe(T0);
   });
 
   it("judges the phone's GPS fix against the field time", async () => {
@@ -148,7 +158,7 @@ describe("outside the bounds the find time is the receive time", () => {
       expect(res.body.fieldTimeRejected).toBe(reason);
       expect(res.body.tier).not.toBe("A");
       const r = await row(s);
-      expect(Math.abs(r!.ts - now())).toBeLessThanOrEqual(1);
+      expect(r?.ts).toBe(T0);
       expect(r?.field_time_rejected).toBe(reason);
     });
 
@@ -156,7 +166,7 @@ describe("outside the bounds the find time is the receive time", () => {
     const s = await setup();
     const res = await log(s, now() + 30);
     expect(res.body.fieldTimeRejected).toBeNull();
-    expect(res.body.foundAt as number).toBeLessThanOrEqual(now());
+    expect(res.body.foundAt).toBe(T0);
   });
 
   it("an unsigned log the client queued keeps the sync time and is marked unsigned", async () => {
@@ -220,7 +230,7 @@ describe("a FOUND in a signed browser batch", () => {
   it("never before the cache was hidden: the arrival times it", async () => {
     const s = await setup({ cacheAge: DAY });
     const r = await radioFound(s, now() - 2 * DAY);
-    expect(Math.abs(r!.ts - now())).toBeLessThanOrEqual(1);
+    expect(r?.ts).toBe(T0);
     expect(r?.field_time_rejected).toBe("before_cache");
   });
 });
