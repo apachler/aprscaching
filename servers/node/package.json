@@ -15,17 +15,17 @@
     "@aprscaching/shared": "workspace:*",
     "better-sqlite3": "^13.2.0",
     "multicast-dns": "^7.2.5",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@aprscaching/tools": "workspace:*",
     "@types/better-sqlite3": "^9.6.0",
     "@types/multicast-dns": "^7.2.4",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/ws": "^8.18.2",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "private": true
 }
