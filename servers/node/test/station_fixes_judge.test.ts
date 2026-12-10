@@ -2,8 +2,9 @@
 // stationFixes judges each owner-signed fix against each attested position's time-nearest fixes only. Its answer
 // must be the direct judgement's, which asks every attested fix in the window about every signed fix: the two are
 // compared here over generated worlds. The first worlds are scenes, each built to hold the one case a rule of the
-// judgement needs (a nearest fix on each side, either end of the window, a commanded beacon, tied fixes, the reach
-// bound, two positions sharing one coordinate, a read past the row limit), so every rule's fault changes the answer
+// judgement needs (a nearest fix on each side, the later of two at one position, either end of the window, commanded
+// beacons and signed fixes, tied fixes, the reach bound, two positions sharing one coordinate, another call's and an
+// unattested fix, a read past the row limit), so every rule's fault changes the answer
 // at the default size. Random worlds follow, holding ties, empty and inverted windows, stations with no attested fix,
 // other calls and box-delivered sites.
 import { describe, it, expect } from "vitest";
@@ -238,6 +239,52 @@ const SCENES: [string, (next: () => number) => Scene][] = [
         i % 60 ? attested(t + i, p) : signedFix(t + i, i % 120 ? p : far),
       );
       return { rows, since: t, until: t + n };
+    },
+  ],
+  [
+    // the earlier of two attested fixes at one position is within reach, the later one, 2 s after, is not: the later
+    // spot judges a signed fix timed between the two
+    "the later of two fixes at one position",
+    (next) => {
+      const { t, p, far } = sceneBase(next);
+      return {
+        rows: [attested(t, p), attested(t + 100, p), signedFix(t + 98, far)],
+        since: t - 10,
+        until: t + 110,
+        placed: 0,
+      };
+    },
+  ],
+  [
+    // another station's attested fix proves nothing about this one's position
+    "attested fix of another call",
+    (next) => {
+      const { t, p, far } = sceneBase(next);
+      const other = attested(t, p);
+      other[0] = "OE8OWN-10";
+      return { rows: [other, signedFix(t + 1, far)], since: t - 10, until: t + 10, placed: 1 };
+    },
+  ],
+  [
+    // the same fix arriving over APRS-IS naming the site is not attested, so it refuses nothing
+    "unattested fix",
+    (next) => {
+      const { t, p, far } = sceneBase(next);
+      const heard = attested(t, p);
+      heard[4] = "aprs_is";
+      heard[5] = "aprs-is";
+      heard[7] = "WIDE1-1,qAR,OE8XXX-10";
+      return { rows: [heard, signedFix(t + 1, far)], since: t - 10, until: t + 10, placed: 1 };
+    },
+  ],
+  [
+    // a signed fix the instance commanded is never placed by the owner, unopposed or not; the plain one beside it is
+    "commanded signed fix",
+    (next) => {
+      const { t, far } = sceneBase(next);
+      const commanded = signedFix(t, far);
+      commanded[10] = 1;
+      return { rows: [commanded, signedFix(t + 1, far)], since: t - 10, until: t + 10, placed: 1 };
     },
   ],
 ];
