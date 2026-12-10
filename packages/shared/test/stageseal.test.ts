@@ -19,10 +19,13 @@ describe("a sealed stage", () => {
   });
 
   it("never carries the payload or the code in the clear, and salts each seal", async () => {
-    const a = await sealStage("k7m2q9x4w8", PAYLOAD, FAST);
-    const b = await sealStage("k7m2q9x4w8", PAYLOAD, FAST);
+    // Each searched string holds a character outside base64url (a space, a dot), so the random salt, iv and
+    // ciphertext can never contain it by chance: only a real plain-text leak matches.
+    const code = "k7m2.q9x4w8";
+    const a = await sealStage(code, PAYLOAD, FAST);
+    const b = await sealStage(code, PAYLOAD, FAST);
     const text = JSON.stringify(a);
-    for (const leak of ["oak", "47.1", "k7m2"]) expect(text).not.toContain(leak);
+    for (const leak of ["under the oak", "47.1", code]) expect(text).not.toContain(leak);
     expect(a.salt).not.toBe(b.salt);
     expect(a.data).not.toBe(b.data);
   });
