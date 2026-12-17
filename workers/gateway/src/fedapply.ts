@@ -232,7 +232,7 @@ async function upsertRemoteAccountMove(env: Env, rec: FeedRecord, origin: string
        proof_at = excluded.proof_at
      WHERE excluded.proof_at > COALESCE(remote_account_moves.proof_at, -1)`,
   )
-    .bind(cs, d.fromInstance ?? null, d.toInstance, ts, origin, nowS(), rec.id, d.proofAt as number)
+    .bind(cs, d.fromInstance ?? null, d.toInstance, ts, origin, nowS(), rec.id, d.proofAt)
     .run();
 }
 

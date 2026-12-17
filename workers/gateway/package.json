@@ -73,10 +73,10 @@
     "@aprscaching/shared": "workspace:*",
     "@aprscaching/packet": "workspace:*",
     "@aprscaching/tools": "workspace:*",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.6"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
