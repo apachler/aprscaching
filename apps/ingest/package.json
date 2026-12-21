@@ -16,7 +16,7 @@
     "@aprscaching/packet": "workspace:*",
     "@aprscaching/hub": "workspace:*",
     "@aprscaching/direwolf": "workspace:*",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

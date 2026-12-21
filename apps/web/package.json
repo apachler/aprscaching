@@ -20,7 +20,7 @@
     "@aprscaching/shared": "workspace:*",
     "@aprscaching/tools": "workspace:*",
     "maplibre-gl": "^6.22.0",
-    "node-forge": "^1.4.3",
+    "node-forge": "^1.4.5",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
