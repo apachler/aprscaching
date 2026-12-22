@@ -108,9 +108,9 @@ export function handleEmbed(req: Request, env: Env): Response {
 <link rel="icon" href="data:,">
 <link href="${escapeHtml(lib)}/maplibre-gl.css" rel="stylesheet">
 <style>html,body,#m{height:100%;margin:0}#m{font:14px system-ui}
-.acg-cta{position:absolute;left:8px;bottom:8px;z-index:2;background:#0b76b8;color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font:600 13px system-ui}
-.acg-pin{width:16px;height:16px;border-radius:50% 50% 50% 0;background:#0b76b8;border:2px solid #fff;transform:rotate(-45deg);box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.acg-note{position:absolute;left:8px;right:8px;top:8px;z-index:2;margin:0;background:#fff;color:#222;padding:6px 10px;border-radius:8px;font:13px system-ui}
+.acg-cta{position:absolute;left:8px;bottom:8px;z-index:2;background:#07354a;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;font:600 13px system-ui}
+.acg-pin{width:16px;height:16px;border-radius:50% 50% 50% 0;background:#07354a;border:2px solid #fff;transform:rotate(-45deg);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.acg-note{position:absolute;left:8px;right:8px;top:8px;z-index:2;margin:0;background:#fff;color:#222;padding:6px 10px;border-radius:6px;font:13px system-ui}
 .maplibregl-popup-content{font:13px system-ui}</style></head>
 <body><div id="m"></div>
 <a class="acg-cta" id="cta" href="${escapeHtml(app)}" target="_blank" rel="noopener">Open in APRScaching →</a>

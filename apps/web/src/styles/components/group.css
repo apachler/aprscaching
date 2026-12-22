@@ -4,8 +4,6 @@
   .set-subh {
     margin: var(--subh-mt) 0 var(--space-xs);
     font-size: var(--text-label);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--muted);
   }
   .set-subh:first-child {
@@ -39,7 +37,6 @@
     background: none;
     color: var(--ink);
     cursor: pointer;
-    font-family: var(--font-brand);
     font-weight: 600;
     font-size: var(--text-body);
     text-align: left;

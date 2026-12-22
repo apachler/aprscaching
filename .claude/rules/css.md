@@ -105,9 +105,8 @@ the real benefit, not novelty.
 - **MUST NOT** ship scroll-driven / cinematic animations (`animation-timeline: scroll()/view()`,
   parallax, scroll-spectacle) on the cacher surface. Showcase, not value; competes with map
   rendering. (A subtle, reduced-motion-aware touch in a non-map view MAY be allowed.)
-- **The landing page is the one exception to "motion explains a change"**: it MAY play one entrance and the
-  terminal card's short sequence, `transform`/`opacity` only, once, and none under reduced motion — never on
-  scroll. Its hero pins the Dark tokens for what sits on the photo, so the brand treatment holds in every theme.
+- **The landing page is the one exception to "motion explains a change"**: it MAY play the find receipt's short
+  sequence, `transform`/`opacity` only, once, and none under reduced motion — never on scroll.
 - **MUST NOT** rely on a modern feature without support-guarding it if it's load-bearing — gate
   with `@supports` and provide a usable fallback (see baseline below).
 
@@ -161,7 +160,7 @@ the real benefit, not novelty.
     --ok:  oklch(0.72 0.17 145);
     --warn:oklch(0.80 0.16 85);
     --bad: oklch(0.63 0.20 27);
-    --surface: oklch(0.18 0.01 250);
+    --surface: oklch(0.2 0.032 236);
   }
   :root[data-theme="light"] {               /* a theme overrides the tokens it changes, nothing else */
     color-scheme: light;

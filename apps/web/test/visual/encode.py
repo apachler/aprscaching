@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Encode the landing page's images: each rendered PNG and the hero photo as AVIF and WebP at the widths the
+"""Encode the landing page's images: each rendered PNG as AVIF and WebP at the widths the
 page asks for (srcset), plus the Open Graph card as a JPEG (the format every link preview reads).
 
-    uvx --from "pillow>=11.3" python encode.py <raw-dir> <public/landing> <hero.jpg>
+    uvx --from "pillow>=11.3" python encode.py <raw-dir> <public/landing>
 """
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-raw, out, hero = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 
 # name -> widths in px (the source is cut down to each; never scaled up)
@@ -33,10 +33,6 @@ for name, widths in WIDTHS.items():
     img = Image.open(raw / f"{name}.png").convert("RGB")
     for w in widths:
         write(img, name, w)
-
-img = Image.open(hero).convert("RGB")
-for w in [960, 1600, 2560]:
-    write(img, "hero", w)
 
 og = Image.open(raw / "og.png").convert("RGB")
 og.save(out / "og.jpg", quality=84, optimize=True, progressive=True)

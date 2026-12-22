@@ -94,4 +94,6 @@ ${entities
 `;
 writeFileSync(out, body);
 execFileSync("pnpm", ["exec", "prettier", "--write", out], { stdio: "ignore" });
-console.log(`${entities.length} DXCC entities, ${prefixes.size} prefixes, cty.dat ${version} -> ${path.relative(process.cwd(), out)}`);
+console.log(
+  `${entities.length} DXCC entities, ${prefixes.size} prefixes, cty.dat ${version} -> ${path.relative(process.cwd(), out)}`,
+);

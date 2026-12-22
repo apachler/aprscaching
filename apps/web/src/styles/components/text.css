@@ -12,11 +12,11 @@
   }
   .ok {
     color: var(--accent-text);
-    font-weight: 700;
+    font-weight: 600;
   }
   .warn {
     color: var(--warn-text);
-    font-weight: 700;
+    font-weight: 600;
   }
   .fine {
     font-size: var(--text-label);

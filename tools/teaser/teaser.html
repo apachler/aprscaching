@@ -4,18 +4,18 @@
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: "Fredoka";
-        src: url("Fredoka-500.woff2");
-        font-weight: 500;
+        font-family: "IBM Plex Sans";
+        src: url("IBMPlexSans-400.woff2");
+        font-weight: 400;
       }
       @font-face {
-        font-family: "Fredoka";
-        src: url("Fredoka-700.woff2");
-        font-weight: 700;
+        font-family: "IBM Plex Sans";
+        src: url("IBMPlexSans-600.woff2");
+        font-weight: 600;
       }
       :root {
-        --blue: #2d8bab;
-        --green: #7bb912;
+        --blue: #07354a;
+        --green: #86bc23;
         --ink: #4b4f51;
       }
       * {
@@ -24,15 +24,14 @@
       }
       body {
         width: 1680px;
-        font-family: system-ui, sans-serif;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
         color: #fff;
-        background: linear-gradient(160deg, #2d8bab 0%, #246f88 60%, #1d5d72 100%);
+        background: #07354a;
       }
       .bg {
         position: absolute;
         inset: 0;
-        background: url("bg.jpg") center/cover;
-        opacity: 0.1;
+        background: url("contours.svg") center/cover;
       }
       .wrap {
         position: relative;
@@ -42,7 +41,7 @@
       h2,
       h3,
       .brand {
-        font-family: "Fredoka", sans-serif;
+        font-family: "IBM Plex Sans", sans-serif;
       }
 
       .hero {
@@ -61,8 +60,8 @@
       .tag {
         font-size: 30px;
         line-height: 1.32;
-        font-weight: 700;
-        font-family: "Fredoka";
+        font-weight: 600;
+        font-family: "IBM Plex Sans";
       }
       .sub {
         font-size: 18px;
@@ -84,7 +83,7 @@
       }
       .chk {
         color: var(--green);
-        font-weight: 700;
+        font-weight: 600;
         font-size: 19px;
         line-height: 1.3;
       }
@@ -94,7 +93,7 @@
 
       .frame {
         background: #fff;
-        border-radius: 12px;
+        border-radius: 6px;
         overflow: hidden;
         box-shadow: 0 26px 60px rgba(0, 0, 0, 0.42);
       }
@@ -175,7 +174,7 @@
       }
       .foot .green {
         color: #cde9a2;
-        font-weight: 700;
+        font-weight: 600;
       }
     </style>
   </head>

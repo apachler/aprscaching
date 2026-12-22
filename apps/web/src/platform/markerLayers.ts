@@ -10,6 +10,7 @@ import * as maplibregl from "maplibre-gl";
 import type { MapCache, MeshcomNode, StationSummary, Spot } from "../api.js";
 import { nodePinClass, nodeTitle } from "../meshcom/meshcomView.js";
 import { typeMeta } from "../cacheTypes.js";
+import { iconMarkup } from "../ui/Icon.js";
 import { roleMeta } from "../stationRoles.js";
 import { aprsGlyph } from "../aprsGlyph.js";
 import { ASSET } from "../brand.js";
@@ -23,6 +24,10 @@ function useLatest<T>(fn: T) {
   });
   return ref;
 }
+
+/** What a cache pin shows: the type's line icon, or its CP437 glyph in Phosphor. Both come from cacheTypes.ts. */
+const pinMark = (meta: ReturnType<typeof typeMeta>, phosphor: boolean) =>
+  phosphor ? meta.cog : iconMarkup(meta.icon, 14);
 
 /** Remove every marker whose key is not in `seen`. */
 function prune(markers: Map<string, maplibregl.Marker>, seen: Set<string>) {
@@ -93,7 +98,7 @@ export function useCacheMarkers(
           // toggle, never assign: className would drop the maplibregl-marker classes that position the pin
           el.classList.toggle("mirrored", !!c.mirrored);
           const span = el.querySelector(".cache-pin-shape > span");
-          if (span) span.textContent = phosphor ? meta.cog : meta.glyph;
+          if (span) span.innerHTML = pinMark(meta, phosphor);
         }
       } else {
         let anchor: maplibregl.PositionAnchor = "bottom";
@@ -112,7 +117,7 @@ export function useCacheMarkers(
           btn.className = `cache-pin${c.mirrored ? " mirrored" : ""}`;
           btn.dataset.ctype = c.type;
           // the teardrop is an inner element: MapLibre owns the marker root's transform (its position)
-          btn.innerHTML = `<span class="cache-pin-shape" aria-hidden="true"><span>${phosphor ? meta.cog : meta.glyph}</span></span>`;
+          btn.innerHTML = `<span class="cache-pin-shape" aria-hidden="true"><span>${pinMark(meta, phosphor)}</span></span>`;
           el = btn;
         }
         markers.current.set(

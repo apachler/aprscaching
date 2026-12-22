@@ -1,7 +1,8 @@
 # Design language
 
-How APRScaching looks, reads and behaves, as one set of decisions that every surface follows. It is for people
-who build or review the web app; the operator and player guides never need it. The tokens live in
+How APRScaching looks, reads and behaves, as one set of decisions that every surface follows: the app, an
+instance's landing page, this manual and the project's own sites (`aprscaching.com`, `aprscaching.org`). It is for
+people who build or review them; the operator and player guides never need it. The tokens live in
 `apps/web/src/styles/tokens.css`, and `/?demo=ui` (the UI kit) shows every one of them live, in each theme,
 beside the primitives that use them.
 
@@ -15,12 +16,27 @@ beside the primitives that use them.
 5. **Calm.** Colour and motion carry meaning, never decoration. The map is the hero; the chrome stays out of its
    way.
 
+## One terrain, four surfaces
+
+The surfaces share five things, so a visitor moving between them stays in one place:
+
+- **The header**: a deep-blue bar with the white wordmark and the same four links, **Play**, **The Shack**,
+  **Live map** and **Manual**. The current one has a green line under it. On a phone the links take a second row. In
+  the app the same bar is the top bar, the rail and the tab bar, with the same green line at the current item.
+- **The terrain**: contour lines on the deep blue, behind a hero and the band that asks a visitor to join. The
+  lines are one file (`brand/contours.svg`), drawn as a mask and coloured by `--terrain`.
+- **The type**: IBM Plex Sans for words, IBM Plex Mono for data. The rounded face appears in the wordmark only.
+- **The find receipt**: a find as the instance recorded it, on its own dark ground in every theme (`Receipt`).
+- **The trust letters**: A, B and C as square chips, always beside their names.
+
+Only the ground changes: white for the game and this manual, night blue for the Shack, the landing page and the app.
+
 ## Themes
 
 | Theme | What it is | Who picks it |
 |---|---|---|
-| **Dark** | The default for everyone: a dark blue-grey chrome around the map. | Default; Settings → Display → Appearance |
-| **Light** | The same palette on white, for bright sunlight and people who prefer it. | Appearance |
+| **Dark** | The default for everyone: night blue panels and deep-blue chrome around the map. | Default; Settings → Display → Appearance |
+| **Light** | The same deep-blue chrome with white panels, for bright sunlight and people who prefer it. | Appearance |
 | **Auto** | Dark or light, following the system, and switching live when it changes. | Appearance |
 | **Phosphor** | A late-90s green-phosphor terminal: mono type, sharp corners, a glow instead of shadows, CP437 glyphs. | Appearance |
 
@@ -40,13 +56,17 @@ never kept as a second hand-made colour. Every colour has one role:
 | Lines | `--line`, `--hair` | Borders of controls; hairline dividers |
 | Brand | `--brand`, `--topbar-bg`, `--rail-bg`, `--chrome-ink` | The chrome: top bar, rail, and text on them |
 | Action | `--accent` (fill), `--accent-text` (text, links, icons), `--accent-ink` (text on the fill) | The one primary action per screen |
-| Chrome text | `--chrome-ink-muted`, `--chrome-field-bg`, `--chrome-hover-bg` | Secondary text on the chrome; fields and chips in the top bar; their hover |
-| Selection | `--selected-bg` | The selected rail item, segment or chip, under `--heading` text |
+| Chrome text | `--chrome-ink-muted`, `--chrome-field-bg`, `--chrome-hover-bg`, `--chrome-line` | Secondary text on the chrome; fields in the top bar; their hover; the outline of a control on it |
+| Selection | `--selected-bg`; `--segment-on-bg`, `--segment-on-ink`; `--chrome-on-bg` | A selected row or chip under `--heading` text; the picked segment, deep blue; the current item on the chrome |
 | Trust | `--tier-a`, `--tier-b`, `--tier-c` (fills); `--tier-a-text`, `--tier-b-text`, `--tier-c-text` | Tier A Radio-verified, Tier B Location-verified, Tier C Logged |
 | Status | `--ok`, `--warn`, `--bad` (fills); `--ok-text`, `--warn-text`, `--bad-text` | Success, warning, error and danger |
 | Destructive action | `--danger-fill` (fill), `--danger-ink` (text on the fill) | The confirm button of a delete, archive or remove |
 | Map controls | `--map-control-ink`, `--map-control-bad` | Glyphs on MapLibre's white control stack (Phosphor draws its own); a blocked control |
-| Landing hero | `--hero-*` | The photo's scrim and what sits on it, and the terminal card: the Dark values in every theme |
+| Terrain | `--terrain` | The contour lines on the deep blue |
+| Find receipt | `--receipt-*` | The receipt: the same dark ground in every theme |
+
+**One green per view.** The green fill marks the one main action. Every other button is outlined, and a picked
+segment is deep blue, so the green never competes with itself.
 
 **The accent has two roles.** The brand green fills the primary button, with dark ink on it. As text, a link or an
 icon on a light surface, the same green is too light to read, so text uses `--accent-text`: a darker green in
@@ -65,25 +85,26 @@ text, 3:1 for large text, icons, borders that identify a control, and focus indi
 
 ## Type
 
-Three faces: **Fredoka** for the brand and titles, the **system UI** face for running text, **IBM Plex Mono** for
-data (callsigns, coordinates, packets). Phosphor uses its VGA face for all three. Sizes follow a 1.2 ratio around a
-14 px body and are named by role:
+Two faces: **IBM Plex Sans** for headings and running text, **IBM Plex Mono** for data (callsigns, coordinates,
+packets). They are drawn as one family. Phosphor uses its VGA face for both. Sizes are named by role:
 
 | Role | Token | Size | Face, weight | Line height |
 |---|---|---|---|---|
-| Display | `--text-display` | 34–56 px, fluid | Fredoka 700, tracking −0.01em | 1.15 |
-| Page title | `--text-title-lg` | 24 px | Fredoka 700 | 1.15 |
-| Panel title | `--text-title` | 20 px | Fredoka 700 | 1.15 |
-| Heading | `--text-heading` | 17 px | Fredoka 600 | 1.3 |
-| Input (touch) | `--text-input` | 16 px | UI 400 | 1.3 |
-| Body | `--text-body` | 14 px | UI 400 | 1.5 |
+| Display | `--text-display` | 38–66 px, fluid | Sans 600, tracking −0.025em | 1.05 |
+| Section title (landing page) | `--text-section` | fluid | Sans 600 | 1.15 |
+| Lede (landing page) | `--text-lede` | fluid | Sans 400 | 1.5 |
+| Page title | `--text-title-lg` | 24 px | Sans 600 | 1.15 |
+| Panel title | `--text-title` | 20 px | Sans 600 | 1.15 |
+| Heading | `--text-heading` | 17 px | Sans 600 | 1.3 |
+| Input (touch) | `--text-input` | 16 px | Sans 400 | 1.3 |
+| Body | `--text-body` | 14 px | Sans 400 | 1.5 |
 | Data | `--text-data` | 13 px | Mono 400–600 | 1.3 |
-| Label | `--text-label` | 12 px | UI 600, uppercase, tracking 0.04em | 1.3 |
-| Caption | `--text-caption` | 11 px | UI 400 | 1.3 |
-| Micro | `--text-micro` | 10 px | UI 500 | 1.3 |
+| Label | `--text-label` | 12 px | Sans 600 | 1.3 |
+| Caption | `--text-caption` | 11 px | Sans 400 | 1.3 |
+| Micro | `--text-micro` | 10 px | Sans 400 | 1.3 |
 
-Micro is only for the labels under rail and tab-bar icons. Uppercase is only for labels and badges, never for
-running text. The compact density (Shack apps, instance admin) sets body to 13 px.
+Micro is only for the labels under rail and tab-bar icons. Labels are in sentence case; only Phosphor sets them in
+uppercase, as its terminal does. A heading has no small line above it. The compact density (Shack apps, instance admin) sets body to 13 px.
 
 ## Space
 
@@ -107,15 +128,18 @@ Spacing is picked by role, and the roles follow the density:
 |---|---|---|---|
 | Marks: bars and meters | `--radius-tick` | 2 px | 0 |
 | Chips, badges, tags | `--radius-chip` | 6 px | 0 |
-| Controls: buttons, inputs, segments | `--radius-control` | 8 px | 0 |
-| Cards, groups, list cards | `--radius-card` | 12 px | 1 px |
-| Panels, sheets, dialogs | `--radius-sheet` | 16 px | 1 px |
+| Controls: buttons, inputs, segments | `--radius-control` | 6 px | 0 |
+| Cards, groups, list cards | `--radius-card` | 6 px | 1 px |
+| Panels, sheets, dialogs | `--radius-sheet` | 6 px | 1 px |
 | Pills | `--radius-pill` | round | 2 px |
+
+A list is ruled, not boxed: a line between rows (`--hair`), running to the edges of its panel. A card is for a block
+that acts as one thing, such as the log form.
 
 | Elevation role | Token | Used for |
 |---|---|---|
 | Raised | `--elevation-raised` | Map pins, a card that lifts off its panel |
-| Floating | `--elevation-floating`, `--elevation-floating-up` | Panels and sheets over the map, toasts, map cards, the top bar; the tab bar casts upward |
+| Floating | `--elevation-floating`, `--elevation-floating-up` | Panels and sheets over the map, toasts, map cards; the tab bar casts upward |
 | Overlay | `--elevation-overlay` | Dialogs, popovers, the tour |
 
 Shadows use the theme's `--shadow` colour, which Phosphor turns into a green glow.
@@ -123,7 +147,7 @@ Shadows use the theme's `--shadow` colour, which Phosphor turns into a green glo
 ## Iconography
 
 One icon set: **line icons** (`Icon`), 24 px grid, 2 px stroke, round caps, coloured by `currentColor`. They are
-used everywhere in Modern, including the tab bar and panel titles. Phosphor draws the same places with CP437
+used everywhere in Modern, including the tab bar, panel titles and the cache types on the map. Phosphor draws the same places with CP437
 glyphs, through the same component, so no surface chooses between two systems. Emoji are never UI: a test
 (`apps/web/test/no-emoji.mjs`) keeps them out of rendered text. A button that shows only an icon has an accessible
 name.
@@ -136,12 +160,12 @@ Motion explains a change; it never decorates.
 |---|---|---|
 | `--motion-fast` | 120 ms | Hover, press, toggles |
 | `--motion-base` | 200 ms | Sheets, panels, disclosures |
-| `--motion-slow` | 320 ms | The landing page's one entrance |
+| `--motion-slow` | 320 ms | The slowest one-shot change |
 
 Easing is `--ease-standard`. Every transition and one-shot animation takes these tokens; only an ambient loop (a
 spinner, a pulse) keeps its own timing. Only `transform` and `opacity` animate over the
 map (`css.md`). When the system asks for reduced motion, every duration is zero. The landing page has a budget:
-one entrance and the terminal card's short sequence, played once, nothing on scroll.
+the find receipt's short sequence, played once, nothing on scroll.
 
 ## Imagery
 

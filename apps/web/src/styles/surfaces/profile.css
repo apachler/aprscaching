@@ -24,7 +24,7 @@
     border-radius: var(--radius-card);
   }
   .profile-card .profile-name {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--heading);
     font-size: var(--text-input);
   }

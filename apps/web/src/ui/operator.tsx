@@ -34,19 +34,7 @@ export function MinTier(props: { tier: Tier }) {
   );
 }
 
-/** Difficulty / terrain segmented bars (filled value of max). */
-export function DtBars(props: { value: number; max?: number }) {
-  const max = props.max ?? 5;
-  return (
-    <div className="dtbars" aria-hidden="true">
-      {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={i < Math.round(props.value) ? "on" : ""} />
-      ))}
-    </div>
-  );
-}
-
-/** A labelled stat (uppercase micro-label + mono value). */
+/** A labelled stat (a small label over its value). */
 export function Stat(props: { label: string; children: ReactNode }) {
   return (
     <div>

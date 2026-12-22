@@ -5,7 +5,6 @@ export const ASSET = {
   beaconBlue: "/brand/beacon-blue.png",
   beaconGreen: "/brand/beacon-green.png",
   splash: "/brand/splash.png",
-  bg: "/brand/bg.jpg",
 } as const;
 
 /** The published manual (the MkDocs site built from `docs/`): the one place the app's documentation lives. */

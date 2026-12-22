@@ -53,7 +53,6 @@
       max(var(--space-md), env(safe-area-inset-left));
     background: var(--topbar-bg);
     color: var(--chrome-ink);
-    box-shadow: var(--elevation-floating);
   }
   .topbar .logo {
     height: 26px;
@@ -84,8 +83,8 @@
   }
   /* chrome tint for the top-bar chips; icon buttons keep the bare icon look of button.icon */
   .topbar button:where(:not(.icon)) {
-    background: var(--chrome-field-bg);
-    border-color: color-mix(in oklch, var(--chrome-ink) 30%, transparent);
+    background: transparent;
+    border-color: var(--chrome-line);
     color: var(--chrome-ink);
   }
   .topbar button:hover {
@@ -116,7 +115,7 @@
     background: var(--accent);
     color: var(--accent-ink);
     font-size: var(--text-micro);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 16px;
     text-align: center;
     box-shadow: 0 0 0 2px var(--topbar-bg);
@@ -133,7 +132,7 @@
     border: none;
     background: none;
     border-radius: var(--radius-control);
-    color: var(--muted);
+    color: var(--chrome-ink-muted);
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -154,17 +153,20 @@
   }
   .rail button:hover,
   .rail .rail-link:hover {
-    background: color-mix(in oklch, var(--ink) 8%, transparent);
-    color: var(--ink);
+    background: color-mix(in oklch, var(--chrome-ink) 9%, transparent);
+    color: var(--chrome-ink);
   }
+  /* the current destination: the same green underline as in the sites' and the manual's header */
   .rail button.on {
-    background: var(--selected-bg);
-    color: var(--heading);
+    background: var(--chrome-on-bg);
+    color: var(--chrome-ink);
+    font-weight: var(--weight-strong);
+    box-shadow: inset 0 -2px 0 var(--accent);
   }
   /* the ring sits inside the item, so the scrolling part of the rail never clips it */
   .rail button:focus-visible,
   .rail .rail-link:focus-visible {
-    outline: 2px solid var(--heading);
+    outline: 2px solid var(--chrome-ink);
     outline-offset: -2px;
   }
   /* the destinations and pinned apps scroll inside the rail; the bottom group stays in view below them */
@@ -187,10 +189,10 @@
     background:
       linear-gradient(var(--rail-bg) 30%, transparent) top / 100% var(--space-lg) no-repeat local,
       linear-gradient(transparent, var(--rail-bg) 70%) bottom / 100% var(--space-lg) no-repeat local,
-      radial-gradient(farthest-side at 50% 0, color-mix(in oklch, var(--ink) 30%, transparent), transparent) top / 100%
-        var(--space-sm) no-repeat scroll,
-      radial-gradient(farthest-side at 50% 100%, color-mix(in oklch, var(--ink) 30%, transparent), transparent) bottom /
-        100% var(--space-sm) no-repeat scroll;
+      radial-gradient(farthest-side at 50% 0, color-mix(in oklch, var(--chrome-ink) 30%, transparent), transparent)
+        top / 100% var(--space-sm) no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, color-mix(in oklch, var(--chrome-ink) 30%, transparent), transparent)
+        bottom / 100% var(--space-sm) no-repeat scroll;
   }
   .rail-bottom {
     flex: none;
@@ -237,7 +239,6 @@
       min-height: 0;
       padding: var(--space-md) 0;
       background: var(--rail-bg);
-      border-right: 1px solid var(--hair);
       z-index: var(--z-rail);
     }
   }
@@ -322,7 +323,7 @@
   .rail-div {
     width: 26px;
     height: 1px;
-    background: var(--hair);
+    background: var(--chrome-line);
     margin: 3px 0;
     flex: none;
   }
@@ -335,8 +336,8 @@
     padding: 0 var(--space-md);
     flex: none;
     white-space: nowrap;
-    background: var(--chrome-field-bg);
-    border: 1px solid color-mix(in oklch, var(--chrome-ink) 22%, transparent);
+    background: transparent;
+    border: 1px solid var(--chrome-line);
     border-radius: var(--radius-control);
     color: var(--chrome-ink);
     cursor: pointer;
@@ -356,14 +357,14 @@
   }
   .idchip-x {
     font-family: var(--font-system);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--text-caption);
     color: var(--chrome-ink-muted);
   }
   /* the browser radio link's chip: the radio and its transmit state in words, the RX count in mono */
   .radio-chip {
     font-family: var(--font-system);
-    font-weight: 500;
+    font-weight: 400;
   }
   .radio-chip-n {
     font-family: var(--font-mono);
@@ -375,7 +376,7 @@
     background: var(--accent);
     color: var(--accent-ink);
     font-family: var(--font-mono);
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--text-caption);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -438,7 +439,7 @@
     border: none;
     background: transparent;
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 400;
     text-align: left;
   }
   a.more-item {
@@ -516,7 +517,8 @@
       /* the bar's own height plus the home-indicator inset, so the buttons keep the full --tabbar-h */
       height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
       background: var(--topbar-bg);
-      border-top: 1px solid var(--line);
+      /* the shadow also keeps the bar off Chromium's occlusion list: without it the map's canvas is left undrawn
+         along its top edge by the height of the bar */
       box-shadow: var(--elevation-floating-up);
       padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
@@ -541,29 +543,9 @@
     }
     .tabbar button.on {
       color: var(--chrome-ink);
+      font-weight: var(--weight-strong);
+      box-shadow: inset 0 3px 0 var(--accent);
     }
-    .tabbar button.fab {
-      color: var(--accent-ink);
-      margin-top: -16px;
-    }
-    .tabbar button.fab .ic {
-      background: var(--accent);
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: var(--text-title-lg);
-      box-shadow: var(--elevation-floating);
-      border: 3px solid var(--topbar-bg);
-    }
-    .tabbar button.fab span:last-child {
-      color: var(--chrome-ink); /* on the chrome; the green stays in the button */
-      font-weight: 700;
-      margin-top: var(--space-2xs);
-    }
-
     /* panels become bottom sheets — dynamic-viewport height so they clear mobile browser chrome,
      and clear the tab bar + home-indicator via its height plus the safe-area inset (css.md). */
     .panel,
@@ -641,19 +623,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    /* the landing hero's own files, so a visitor from the landing already has them */
-    background: var(--brand) url("/landing/hero-960.webp") center/cover no-repeat;
-    background-image: image-set(
-      url("/landing/hero-960.avif") type("image/avif"),
-      url("/landing/hero-960.webp") type("image/webp")
-    );
+    isolation: isolate;
+    background: var(--topbar-bg);
   }
+  /* the contour lines of the sites' and the landing page's hero */
   .splash::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: color-mix(in oklch, var(--brand) 30%, var(--shade));
-    opacity: 0.82;
+    background: var(--terrain);
+    mask: url("/brand/contours.svg") center / cover no-repeat;
   }
   .splash img {
     position: relative;

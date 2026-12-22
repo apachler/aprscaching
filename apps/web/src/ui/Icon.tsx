@@ -72,7 +72,13 @@ export type IconName =
   | "book"
   | "external"
   | "plug"
-  | "menu";
+  | "menu"
+  | "box"
+  | "stages"
+  | "wave"
+  | "target"
+  | "reserve"
+  | "bunker";
 
 const D: Record<IconName, string> = {
   close: "M18 6 6 18 M6 6l12 12",
@@ -141,10 +147,26 @@ const D: Record<IconName, string> = {
   book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
   plug: "M9 2v5 M15 2v5 M6 7h12v4a6 6 0 0 1-12 0z M12 17v5",
   external: "M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  // the cache types (cacheTypes.ts), beside radio, summit, park and castle
+  box: "M3.5 9h17v11h-17z M2.5 5.5h19V9h-19z M10 9v3h4V9",
+  stages:
+    "M4.5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M11 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M19 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M6 17.5l3.5-5 M13 9.8l3-2.5",
+  wave: "M2 12h3l1.5-4 2.5 10 3-15 3 17 2.5-11 1.5 3h3",
+  target: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M12 2v5 M12 17v5 M2 12h5 M17 12h5 M12 12h.01",
+  reserve: "M12 21v-8 M12 17c-5 0-7.5-3-7.5-8 5 0 7.5 3 7.5 8z M12 13c0-5.5 2.5-8.5 7.5-9 0 5.5-2.5 9-7.5 9z",
+  bunker: "M3 20h18 M5 20v-7a7 6 0 0 1 14 0v7 M9 13h6",
 };
 
 /** Every icon, in the order they are defined (the design harness shows them all). */
 export const ICON_NAMES = Object.keys(D) as IconName[];
+
+/**
+ * An icon as SVG markup, for the map's markers, which MapLibre holds as plain DOM outside React. The path comes
+ * from the table above, never from data.
+ */
+export function iconMarkup(name: IconName, size: number): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${D[name]}"/></svg>`;
+}
 
 const FILLED = new Set<IconName>(["navigation", "near"]);
 

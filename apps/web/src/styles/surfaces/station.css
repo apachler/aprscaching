@@ -47,8 +47,6 @@
   }
   .tr-head {
     font-size: var(--text-caption);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--muted);
   }
   .tr-controls {
@@ -176,7 +174,7 @@
     color: var(--ink-2);
   }
   .tr-via {
-    font-weight: 700;
+    font-weight: 600;
   }
   .tr-err {
     font-size: var(--text-label);

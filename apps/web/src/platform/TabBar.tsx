@@ -43,7 +43,7 @@ export function TabBar(props: {
           <Icon
             name={props.fabLabel === "Log" ? "check" : props.fabLabel === "Note" ? "edit" : "plus"}
             cp437={props.fabLabel === "Log" ? "√" : props.fabLabel === "Note" ? "¶" : "+"}
-            size={26}
+            size={22}
           />
         </span>
         <span>{props.fabLabel}</span>

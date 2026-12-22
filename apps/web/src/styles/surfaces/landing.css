@@ -1,195 +1,236 @@
 /* The landing page ("Live on the air"). */
 @layer surfaces {
-  /* A scrolling front page. The hero keeps the brand treatment in every theme: the photo under a blue
-     overlay, with the dark tokens pinned for what sits on it. The sections below follow the theme. Motion is
-     transform and opacity only, once, and none under reduced motion. */
+  /* A scrolling front page. The header, the hero and the join band are the deep blue of the app's own top bar, with
+     the contour lines of a map behind them; the sections between follow the theme. Motion is transform and opacity
+     only, once, and none under reduced motion. */
   .landing {
     height: 100%;
     overflow-y: auto;
     background: var(--page-bg);
     color: var(--ink);
-    font-size: var(--text-body);
+    font-size: var(--text-input);
     line-height: var(--leading-body);
-    scroll-behavior: smooth;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .landing {
-      scroll-behavior: auto;
-    }
+  .landing-w {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+  .landing-section {
+    padding-block: clamp(52px, 7.5vw, 104px);
   }
   .landing h2 {
-    margin: var(--space-xs) 0 0;
-    font-size: var(--text-title-lg);
-    line-height: var(--leading-tight);
-    color: var(--ink);
-    text-wrap: balance;
-  }
-  .landing-eyebrow {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: var(--text-section);
+    line-height: var(--leading-tight);
+    color: inherit;
+  }
+  .landing h3 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: 1.3;
+  }
+  .landing p {
+    text-wrap: pretty;
+  }
+  .landing-two {
+    display: grid;
+    gap: var(--space-2xl) clamp(32px, 6vw, 88px);
+  }
+  @media (min-width: 880px) {
+    .landing-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .landing button {
+    min-height: 48px;
+    padding: 0 var(--space-xl);
+    font-size: var(--text-input);
     font-weight: var(--weight-strong);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent-text);
+  }
+  .landing a {
+    text-underline-offset: 0.2em;
   }
   .landing-more {
     display: inline-flex;
     align-items: center;
     min-height: var(--hit);
     margin-top: var(--space-md);
-    color: var(--heading);
+    color: var(--accent-text);
     font-weight: var(--weight-strong);
-    text-underline-offset: 3px;
-  }
-
-  /* ---- hero ---- */
-  .landing-hero {
-    /* the brand chrome in every theme: the tokens used on the photo take their fixed hero values */
-    --accent: var(--hero-accent);
-    --accent-text: var(--hero-accent-text);
-    --accent-ink: var(--hero-accent-ink);
-    --chrome-ink: var(--hero-ink);
-    --heading: var(--hero-heading);
-    --tier-a: var(--hero-tier-a);
-    --tier-a-text: var(--hero-tier-a-text);
-    --surface-2: var(--hero-control-bg);
-    --ink: var(--hero-control-ink);
-    --line: var(--hero-control-line);
-    --frame: var(--hero-control-line);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: var(--space-lg) clamp(16px, 4vw, 40px) clamp(28px, 5vw, 48px);
-    background: var(--hero-bg);
-    color: var(--chrome-ink);
-  }
-  /* the buttons keep the Modern fills on the photo, Phosphor's outline reskin included */
-  .landing-hero button {
-    background: var(--surface-2);
-    color: var(--ink);
-    border-color: var(--line);
-  }
-  .landing-hero button.primary {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
-  }
-  .landing-hero button:hover {
-    filter: brightness(1.08);
-  }
-  .landing-hero button:focus-visible {
-    outline: 2px solid var(--heading);
-    outline-offset: 2px;
-  }
-  .landing-hero-photo,
-  .landing-hero-photo img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -2;
-  }
-  .landing-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, var(--hero-scrim-top), var(--hero-scrim-bottom));
-  }
-  .landing-nav {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-    max-width: 1080px;
-    margin: 0 auto clamp(28px, 6vw, 56px);
-  }
-  .landing-nav-logo {
-    height: 34px;
-    width: auto;
-    filter: drop-shadow(0 2px 8px var(--shadow));
-  }
-  .landing-nav-links {
-    display: none;
-    gap: var(--space-lg);
-    margin-left: auto;
-    font-size: var(--text-data);
-  }
-  .landing-nav-links a {
-    color: var(--chrome-ink);
-    text-decoration: none;
-  }
-  .landing-nav-links a:hover,
-  .landing-nav-links a:focus-visible {
-    text-decoration: underline;
   }
   /* a call to action is a form only so it works before the app loads; its button lays out as if it were bare */
   .landing-cta-form {
     display: contents;
   }
+
+  /* ---- the deep-blue bands ---- */
+  .landing-deep {
+    position: relative;
+    isolation: isolate;
+    background: var(--topbar-bg);
+    color: var(--chrome-ink);
+  }
+  /* every button here but Join is outlined, so the one green is the action */
+  .landing-deep button:not(.primary) {
+    border-color: var(--chrome-line);
+    background: transparent;
+    color: var(--chrome-ink);
+  }
+  .landing-deep button:not(.primary):hover {
+    background: color-mix(in oklch, var(--chrome-ink) 12%, transparent);
+    filter: none;
+  }
+  .landing-deep :is(a, button, input):focus-visible {
+    outline: 2px solid var(--chrome-ink);
+    outline-offset: 3px;
+  }
+  /* the contour lines are a mask, so they take the theme's colour */
+  .landing-terrain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .landing-terrain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--terrain);
+    mask: url("/brand/contours.svg") center / cover no-repeat;
+  }
+  .landing-terrain svg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+    font-size: var(--text-heading);
+    fill: var(--chrome-ink-muted);
+  }
+  @media (min-width: 880px) {
+    .landing-terrain svg {
+      display: block;
+    }
+  }
+  .landing-terrain circle {
+    fill: color-mix(in oklch, var(--accent) 12%, transparent);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .landing-terrain path {
+    fill: var(--accent);
+    stroke: var(--chrome-ink);
+    stroke-width: 2.5;
+  }
+  .landing-terrain .dim {
+    font-size: var(--text-body);
+  }
+
+  /* ---- the header every APRScaching site shares ---- */
+  .landing-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) clamp(16px, 2.6vw, 34px);
+    padding-top: calc(var(--space-md) + env(safe-area-inset-top));
+    padding-bottom: var(--space-md);
+  }
+  .landing-nav-logo {
+    width: 148px;
+    height: auto;
+  }
+  .landing-nav-links {
+    order: 1;
+    flex-basis: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: clamp(12px, 2.2vw, 30px);
+  }
+  .landing-nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    border-block: 2px solid transparent;
+    color: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .landing-nav-links a:hover {
+    border-bottom-color: var(--chrome-line);
+  }
+  .landing-nav-links a[aria-current] {
+    border-bottom-color: var(--accent);
+  }
   .landing-nav > .landing-cta-form > button {
     margin-left: auto;
     min-height: var(--hit);
+    padding: 0 var(--space-lg);
   }
   @media (min-width: 760px) {
-    .landing-nav-links {
-      display: flex;
+    .landing-nav-logo {
+      width: 180px;
     }
-    .landing-nav > .landing-cta-form > button {
-      margin-left: 0;
+    .landing-nav-links {
+      order: 0;
+      flex-basis: auto;
+      margin-left: clamp(0px, 2vw, 24px);
+    }
+    .landing-nav-links a {
+      font-size: var(--text-input);
     }
   }
+
+  /* ---- hero ---- */
   .landing-hero-grid {
     display: grid;
-    gap: clamp(24px, 5vw, 48px);
-    align-items: center;
-    max-width: 1080px;
-    margin: 0 auto;
+    gap: var(--space-2xl) clamp(28px, 4vw, 56px);
+    padding-block: clamp(32px, 4vw, 48px) clamp(48px, 5vw, 72px);
   }
   @media (min-width: 880px) {
     .landing-hero-grid {
-      grid-template-columns: 1.05fr 1fr;
+      grid-template-columns: 1.02fr 1fr;
+      align-items: center;
+    }
+    /* below the station and its circle */
+    .landing-receipt {
+      margin-top: 170px;
     }
   }
   .landing-slogan {
-    margin: var(--space-sm) 0 0;
+    max-width: 9em;
+    margin: 0;
     font-size: var(--text-display);
     line-height: 1.04;
     font-weight: var(--weight-title);
     letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-  }
-  .landing-slogan em {
-    font-style: normal;
-    color: var(--accent);
   }
   .landing-sub {
-    margin: var(--space-md) 0 var(--space-xl);
-    max-width: 44ch;
-    font-size: var(--text-input);
-    color: var(--chrome-ink);
+    max-width: 46ch;
+    margin: var(--space-xl) 0;
+    font-size: var(--text-lede);
   }
-  .landing-close button {
-    min-height: 48px;
-    padding: 0 var(--space-xl);
-    border-radius: var(--radius-card);
-    font-weight: var(--weight-strong);
+  .landing-receipt .receipt {
+    box-shadow: var(--elevation-receipt);
+    font-size: var(--text-data);
   }
 
-  /* the callsign that joins: the hero's one primary action */
+  /* the callsign that joins: the page's one primary action, in the hero and again at the end */
   .landing-join {
     display: grid;
-    gap: var(--space-xs);
+    align-content: start;
+    gap: var(--space-sm);
     max-width: 30rem;
   }
   .landing-join label {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
+    margin: 0;
+    font-size: var(--text-input);
     font-weight: var(--weight-strong);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--chrome-ink);
+    color: inherit;
   }
   .landing-join-row {
     display: flex;
@@ -198,174 +239,46 @@
   .landing-join input {
     flex: 1;
     min-width: 0;
-    min-height: 48px;
-    padding: 0 var(--space-md);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    background: color-mix(in oklch, var(--shade) 35%, var(--surface-2));
-    color: var(--ink);
+    min-height: 54px;
+    padding: 0 var(--space-lg);
     font-family: var(--font-mono);
-    font-size: var(--text-input);
+    font-size: var(--text-title);
     font-weight: var(--weight-strong);
-    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
   .landing-join input::placeholder {
-    color: color-mix(in oklch, var(--ink) 55%, transparent);
-  }
-  .landing-join input:focus-visible {
-    outline: 2px solid var(--heading);
-    outline-offset: 2px;
+    color: var(--muted);
+    font-size: var(--text-input);
+    font-weight: 400;
+    text-transform: none;
   }
   .landing-join button {
-    min-height: 48px;
-    padding: 0 var(--space-xl);
-    border-radius: var(--radius-card);
-    font-weight: var(--weight-strong);
+    min-height: 54px;
   }
   .landing-join-help {
-    font-size: var(--text-data);
-    color: var(--chrome-ink);
+    font-size: var(--text-body);
   }
   .landing-or {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-sm) var(--space-md);
-    margin: var(--space-xl) 0 0;
-    color: var(--chrome-ink);
+    gap: 0 var(--space-sm);
+    margin: var(--space-md) 0 0;
   }
-  .landing-or button {
+  .landing-deep .landing-or button {
     min-height: var(--hit);
-  }
-
-  /* the two ways in: the game and the Shack, each with its tour */
-  .landing-ways {
-    container-type: inline-size;
-    list-style: none;
-    margin: var(--space-xl) 0 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-lg);
-  }
-  @media (min-width: 760px) {
-    .landing-ways {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .landing-ways li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-xs) var(--space-md);
-    align-content: start;
-    padding: var(--space-xl);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-  }
-  .landing-ways svg {
-    grid-row: span 3;
-    color: var(--accent-text);
-  }
-  .landing-ways h3 {
-    margin: 0;
-    font-size: var(--text-title);
-  }
-  .landing-ways p {
-    margin: 0;
-    color: var(--muted);
-  }
-  .landing-way-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs) var(--space-lg);
-    margin-top: var(--space-sm);
-  }
-  .landing-way-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--hit);
-    color: var(--accent-text);
-    font-weight: var(--weight-strong);
-  }
-  /* a secondary action: the page's one primary action is the callsign */
-  .landing-way-links .landing-way-tour {
-    padding: 0 var(--space-lg);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    background: var(--surface-2);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .landing-way-links .landing-way-tour:hover {
-    background: color-mix(in oklab, var(--ink) 8%, var(--surface-2));
+    border: none;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  /* the terminal: one frame arrives line by line, then its stamp */
-  .landing-term {
-    margin: 0;
-    background: color-mix(in oklch, var(--shade) 64%, var(--hero-term-bg));
-    border: 1px solid color-mix(in oklch, var(--chrome-ink) 22%, transparent);
-    border-radius: var(--radius-card);
-    box-shadow: var(--elevation-hero);
-  }
-  .landing-term-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md);
-    border-bottom: 1px solid color-mix(in oklch, var(--chrome-ink) 18%, transparent);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-strong);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  .landing-term-rx {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--tier-a);
-  }
-  .landing-term-body {
-    padding: var(--space-md) var(--space-lg) var(--space-lg);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    line-height: 1.7;
-    color: var(--hero-term-ink);
-  }
-  .landing-frame {
-    margin: 0;
-    overflow-wrap: anywhere; /* wraps on a phone instead of scrolling */
-  }
-  .landing-term-body .dim {
-    color: var(--hero-term-dim);
-  }
-  .landing-stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-top: var(--space-md);
-    padding: 5px var(--space-md);
-    border: 1.5px solid var(--tier-a);
-    border-radius: var(--radius-pill);
-    color: var(--tier-a-text);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-title);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
+  /* the find's sequence: the packet line by line, then the tier it earned */
   @media (prefers-reduced-motion: no-preference) {
-    .landing-term-rx {
-      /* three blinks, under the 5 s past which motion needs a pause control (WCAG 2.2.2); it ends lit */
-      animation: landing-blink 1.6s step-end 3;
-      animation-delay: var(--landing-skew, 0s);
-    }
     /* --landing-skew: the app's copy, taking over from the prerendered one, carries on where it is (Landing.tsx) */
     .landing-frame,
-    .landing-stamp {
+    .landing-receipt .receipt-tier {
       opacity: 0;
       animation: landing-in var(--motion-base) var(--ease-standard) forwards;
     }
@@ -381,14 +294,8 @@
     .landing-frame.f4 {
       animation-delay: calc(1.9s + var(--landing-skew, 0s));
     }
-    .landing-stamp {
-      animation: landing-stamp var(--motion-slow) var(--ease-standard) forwards;
+    .landing-receipt .receipt-tier {
       animation-delay: calc(2.4s + var(--landing-skew, 0s));
-    }
-  }
-  @keyframes landing-blink {
-    50% {
-      opacity: 0.25;
     }
   }
   @keyframes landing-in {
@@ -401,201 +308,172 @@
       transform: none;
     }
   }
-  @keyframes landing-stamp {
-    from {
-      opacity: 0;
-      transform: scale(1.3);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 
-  /* the instance's numbers: a strip under the hero's copy; skeletons hold their place while loading */
+  /* the instance's numbers: a strip under the hero; skeletons hold their place while loading */
   .landing-stats {
+    background: var(--rail-bg);
+    color: var(--chrome-ink);
+  }
+  .landing-stats dl {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-md);
-    max-width: 1080px;
-    margin: clamp(28px, 5vw, 44px) auto 0;
-    padding-top: var(--space-lg);
-    border-top: 1px solid color-mix(in oklch, var(--chrome-ink) 22%, transparent);
+    gap: var(--space-xl);
+    margin-block: 0;
+    padding-block: var(--space-xl);
   }
-  .landing-stats > div {
+  .landing-stats dl > div {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: flex-end;
   }
   .landing-stats dt {
-    font-size: var(--text-label);
-    color: var(--chrome-ink);
+    font-size: var(--text-body);
+    line-height: 1.35;
   }
   .landing-stats dd {
     margin: 0;
-    font-family: var(--font-brand);
-    font-size: var(--text-title-lg);
+    font-size: var(--text-section);
     font-weight: var(--weight-title);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-title);
     min-height: 1.15em;
   }
   .landing-skel {
     display: inline-block;
     width: 3ch;
-    height: 0.9em;
+    height: 0.7em;
     border-radius: var(--radius-chip);
     background: color-mix(in oklch, var(--chrome-ink) 22%, transparent);
   }
 
-  /* ---- the map band: full bleed ---- */
-  .landing-band-map {
-    container-type: inline-size;
+  /* the two ways in: the game and the Shack, each with its tour */
+  .landing-ways {
+    list-style: none;
+    margin: var(--space-2xl) 0 0;
+    padding: 0;
     display: grid;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    gap: var(--space-2xl) clamp(32px, 6vw, 88px);
   }
-  .landing-map-frame {
-    position: relative;
+  @media (min-width: 760px) {
+    .landing-ways {
+      grid-template-columns: 1fr 1fr;
+    }
   }
+  .landing-ways li {
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--line);
+  }
+  .landing-ways svg {
+    color: var(--heading);
+  }
+  .landing-ways h3 {
+    margin-top: var(--space-md);
+    font-size: var(--text-title-lg);
+  }
+  .landing-ways p {
+    margin: var(--space-sm) 0 var(--space-lg);
+  }
+  .landing-way-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-lg);
+  }
+  .landing-way-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--accent-text);
+    font-weight: var(--weight-strong);
+  }
+  /* a secondary action: the page's one primary action is the callsign */
+  .landing-way-links .landing-way-tour {
+    padding: 0 var(--space-xl);
+    border: 1px solid color-mix(in oklab, var(--ink) 50%, var(--page-bg));
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .landing-way-links .landing-way-tour:hover {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+
+  /* ---- the map band: full bleed, its words on a deep-blue panel over the lower edge ---- */
   .landing-map-frame img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1600 / 620;
+    height: clamp(300px, 42vw, 540px);
     object-fit: cover;
   }
-  .landing-callout {
-    display: none;
-    position: absolute;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-control);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: var(--text-label);
-    font-weight: var(--weight-strong);
-    box-shadow: var(--elevation-floating);
-    white-space: nowrap;
-  }
-  .landing-callout .badge {
-    margin: 0;
-  }
-  /* beside two pins in the picture: the clock tower, and the cache in the Stadtpark */
-  .landing-callout.c1 {
-    left: 45.2%;
-    top: 17.5%;
-  }
-  .landing-callout.c2 {
-    left: 62.6%;
-    top: 36%;
-  }
-  @container (min-width: 720px) {
-    .landing-callout {
-      display: inline-flex;
-    }
-  }
   .landing-band-copy {
-    max-width: 1080px;
-    width: 100%;
-    margin: 0 auto;
-    padding: var(--space-xl) clamp(16px, 4vw, 40px);
+    max-width: 640px;
+    margin-top: calc(-1 * clamp(64px, 10vw, 132px));
+    padding: clamp(24px, 3.4vw, 44px);
+    border-radius: var(--radius-card);
   }
-  .landing-band-copy p {
-    max-width: 60ch;
-    color: var(--muted);
-  }
-  .landing-band-copy button {
-    min-height: var(--hit);
-  }
-  .landing-attrib {
-    margin: var(--space-md) 0 0;
-    font-size: var(--text-caption);
+  .landing-band-copy .landing-attrib {
+    margin: var(--space-lg) 0 0;
+    font-size: var(--text-data);
+    color: var(--chrome-ink-muted);
   }
 
-  /* ---- content sections ---- */
-  .landing-section {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: clamp(40px, 7vw, 72px) clamp(16px, 4vw, 40px);
-  }
-  /* the tiers as a progression: C, then B, then A */
+  /* the tiers, the strongest first */
   .landing-tiers {
     list-style: none;
-    margin: var(--space-xl) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: var(--space-lg);
-  }
-  @media (min-width: 760px) {
-    .landing-tiers {
-      grid-template-columns: repeat(3, 1fr);
-    }
+    gap: var(--space-xl);
   }
   .landing-tiers li {
-    position: relative;
-    padding-top: var(--space-md);
-    border-top: 3px solid var(--line);
-  }
-  .landing-tiers li:nth-child(1) {
-    border-top-color: var(--tier-c);
-  }
-  .landing-tiers li:nth-child(2) {
-    border-top-color: var(--tier-b);
-  }
-  .landing-tiers li:nth-child(3) {
-    border-top-color: var(--tier-a);
-  }
-  @media (min-width: 760px) {
-    .landing-tiers li + li::before {
-      content: "→";
-      position: absolute;
-      left: calc(-1 * var(--space-lg) + 2px);
-      top: -0.95em;
-      color: var(--muted);
-      font-size: var(--text-heading);
-    }
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-lg);
   }
   .landing-tiers p {
-    margin: var(--space-sm) 0 0;
+    margin: var(--space-2xs) 0 0;
     color: var(--muted);
   }
 
   .landing-close {
-    text-align: center;
-    border-top: 1px solid var(--line);
+    padding-block: clamp(52px, 7.5vw, 104px);
   }
   .landing-close p {
     max-width: 52ch;
-    margin: var(--space-sm) auto var(--space-xl);
-    color: var(--muted);
+    margin: var(--space-lg) 0 0;
   }
 
   .landing-footer {
+    padding-block: var(--space-2xl) calc(var(--space-3xl) + env(safe-area-inset-bottom));
+    background: var(--rail-bg);
+    color: var(--chrome-ink-muted);
+    font-size: var(--text-body);
+  }
+  .landing-footer-links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-xs) var(--space-lg);
-    padding: var(--space-xl) clamp(16px, 4vw, 40px) calc(var(--space-2xl) + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    font-size: var(--text-data);
+    gap: 0 var(--space-xl);
   }
-  .landing-footer a {
+  .landing-footer-links a {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
-    color: var(--muted);
+    min-height: var(--hit);
+    color: var(--chrome-ink);
+    font-weight: var(--weight-strong);
   }
-  .landing-footer a:hover,
   .landing-footer a:focus-visible {
-    color: var(--ink);
+    outline: 2px solid var(--chrome-ink);
   }
   .landing-fineprint {
-    flex-basis: 100%;
-    max-width: 80ch;
-    margin: var(--space-md) auto 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: var(--text-caption);
+    display: grid;
+    gap: 0 var(--space-3xl);
+    margin-top: var(--space-sm);
+    font-size: var(--text-data);
+  }
+  @media (min-width: 880px) {
+    .landing-fineprint {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   /* the prerendered landing (vite-prerender.ts) takes the place #root's landing will take, until the app's own

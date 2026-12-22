@@ -31,7 +31,7 @@ The codec lives in `packages/packet/src/lzhuf.ts` with always-on round-trip test
 (`test/lzhuf.test.ts`: B0/B1 framing, CRC integrity, window-wraparound, all byte values).
 
 **Byte-exactness** against real F6FBB is proven by diffing our `lzhufEncodeB0` output against an
-oracle compiled from the FBB source. The oracle is *not* vendored here (it is F6FBB's GPL C); it is
+oracle compiled from the FBB source. The oracle is _not_ vendored here (it is F6FBB's GPL C); it is
 reproducible in three steps: `apt-get source fbb`, assemble a standalone B0 driver around the pure
 functions in `src/lzhuf.c` (the `Encode`/`Decode` core, `p_len`/`p_code`/`d_code`/`d_len` tables,
 tree + bit-I/O), then compare. This check was run during development and passed byte-for-byte on all

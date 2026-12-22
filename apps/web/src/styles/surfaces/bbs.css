@@ -5,7 +5,7 @@
     cursor: pointer;
   }
   .bbs-unread > strong {
-    font-weight: 700;
+    font-weight: 600;
   }
   .bbs-dot {
     display: inline-block;
@@ -95,8 +95,6 @@
   /* thread reply tree — forum/BBS style: replies nested under their parent, a connector line per level */
   .bbs-thread-h {
     font-size: var(--text-caption);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin: var(--space-2xs) 0 var(--space-xs);
   }
   .bbs-node .bbs-msg {

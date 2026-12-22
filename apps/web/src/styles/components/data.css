@@ -33,20 +33,22 @@
     border-radius: var(--radius-card);
     padding: var(--space-2xs) 9px;
     font-size: var(--text-label);
-    font-weight: 700;
+    font-weight: 600;
   }
   /* status/tier chips: one derivation per state works in both themes — translucent tint of the base
    over the surface, base as text. No per-theme hex overrides to hand-maintain (css.md). */
   .badge {
     display: inline-block;
     font-size: var(--text-caption);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     padding: 1px var(--space-xs);
     border-radius: var(--radius-control);
     margin-right: var(--space-xs);
     background: var(--chip-bg);
     color: var(--muted);
+  }
+  /* a status word in sentence case, whatever case its value is in */
+  .badge::first-letter {
+    text-transform: uppercase;
   }
   .badge.found {
     background: color-mix(in oklch, var(--ok) 20%, transparent);
@@ -124,14 +126,14 @@
     height: 22px;
     border-radius: var(--radius-chip);
     font-family: var(--font-mono);
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--text-label);
     line-height: 1;
     color: var(--ink-tier);
   }
   .tierchip.lg {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: var(--radius-control);
     font-size: var(--text-body);
   }
@@ -193,7 +195,7 @@
   }
   .srcchip {
     font-family: var(--font-mono);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--text-caption);
     color: var(--muted);
     padding: var(--space-xs) var(--space-sm);
@@ -203,8 +205,6 @@
   /* labelled stat + mono micro-label + bright data value */
   .stat-l {
     font-size: var(--text-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--muted);
     margin-bottom: var(--space-xs);
   }
@@ -214,11 +214,8 @@
     font-size: var(--text-label);
   }
   .ulabel {
-    font-family: var(--font-mono);
     font-weight: 600;
-    font-size: var(--text-caption);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--text-label);
     color: var(--muted);
   }
   .dataval {

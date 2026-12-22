@@ -63,8 +63,6 @@
   .shack-app-op {
     font-weight: 400;
     font-size: var(--text-caption);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--warn-text);
   }
   .shack-app-blurb {

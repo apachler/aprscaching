@@ -4,7 +4,7 @@
  * (src/demo/fixtures.ts, `/?demo=app`) in the dark, light and Phosphor themes at a phone (390×844) and a
  * desktop (1280×800) viewport (`--views` picks others: narrow phones, a tablet, short and tall desktops), saves a
  * screenshot of each, runs axe-core (WCAG 2.0–2.2 A/AA) on each, and writes an HTML index beside them. The landing
- * also has its hero text measured against the rendered photo behind it, which axe cannot see (heroContrast).
+ * also has its hero text measured against the rendered contour lines behind it, which axe cannot see (heroContrast).
  * Nothing leaves the machine: the built app is served locally and every third-party request is refused.
  *
  *   pnpm --filter @aprscaching/web build
@@ -410,6 +410,10 @@ async function open(page, origin, s, theme) {
   if (s.after) await page.waitForSelector(s.after, { timeout: 8000 }).catch(() => {});
   if (s.fullPage) await page.waitForTimeout(6000); // the frames load whole app instances
   await page.waitForTimeout(800); // map tiles, fonts and transitions settle
+  // one-shot animations (the landing's receipt) jump to their end, so nothing is measured half faded in
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+  });
 }
 
 async function main() {
@@ -706,7 +710,7 @@ function layoutFindings() {
 }
 
 /**
- * The landing hero's text against the photo behind it, from pixels: the text is made transparent, the page is
+ * The landing hero's text against the contour lines behind it, from pixels: the text is made transparent, the page is
  * captured, and each line box's pixels are measured against the text's own colour. A finding is a line whose
  * 2nd-percentile contrast is under WCAG AA (4.5:1, or 3:1 for large text), so a stray bright pixel does not count
  * but a bright band does.
@@ -722,7 +726,7 @@ async function heroContrast(page) {
   const targets = await page.evaluate(() => {
     const out = [];
     const sel =
-      ".landing-eyebrow, .landing-slogan, .landing-sub, .landing-nav-links a, .landing-nav > .landing-cta-form > button, .landing-cta button, .landing-stats dt, .landing-stats dd";
+      ".landing-slogan, .landing-sub, .landing-join label, .landing-join-help, .landing-or, .landing-nav-links a, .landing-cta-form > button";
     for (const el of document.querySelectorAll(`.landing-hero :is(${sel})`)) {
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let t = w.nextNode(); t; t = w.nextNode()) {
@@ -783,7 +787,8 @@ async function heroContrast(page) {
         ratios.sort((a, b) => a - b);
         const p2 = ratios[Math.floor(ratios.length * 0.02)];
         const min = t.large ? 3 : 4.5;
-        if (p2 < min) out.push(`hero text "${t.text}" reaches ${p2.toFixed(2)}:1 over the photo (needs ${min}:1)`);
+        if (p2 < min)
+          out.push(`hero text "${t.text}" reaches ${p2.toFixed(2)}:1 over the contour lines (needs ${min}:1)`);
       }
       return out;
     },

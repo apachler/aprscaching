@@ -23,7 +23,7 @@ the images. The tour runs signed out, so only screens that look the same signed 
 
 ---
 
-## 1. UI/UX tour video — `run-tour.sh`  ← "build a new website teaser"
+## 1. UI/UX tour video — `run-tour.sh` ← "build a new website teaser"
 
 ```bash
 bash tools/teaser/run-tour.sh
@@ -55,14 +55,14 @@ One command, hermetic, against a fresh temp SQLite DB:
 
 ### Pieces (run individually)
 
-| File | Role |
-|---|---|
-| `run-tour.sh` | One-shot orchestrator (build → serve → seed → tour → video). **Start here.** |
-| `tour.mjs` | Playwright driver. One viewport per process via `VIEW=desktop\|tablet\|mobile`. |
-| `build-video.sh` | Thin wrapper → `compose.mjs`. |
-| `compose.mjs` | Frames → captioned `.webm` via Chromium canvas + MediaRecorder (`HOLD`, `FADE` env knobs). |
-| `run-views.sh` | Re-run just the tour (all viewports) against already-running servers. |
-| `diag.mjs` | Minimal load/console diagnostic for one viewport (debugging). |
+| File                                                                                                         | Role                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run-tour.sh`                                                                                                | One-shot orchestrator (build → serve → seed → tour → video). **Start here.**                                                                                                                    |
+| `tour.mjs`                                                                                                   | Playwright driver. One viewport per process via `VIEW=desktop\|tablet\|mobile`.                                                                                                                 |
+| `build-video.sh`                                                                                             | Thin wrapper → `compose.mjs`.                                                                                                                                                                   |
+| `compose.mjs`                                                                                                | Frames → captioned `.webm` via Chromium canvas + MediaRecorder (`HOLD`, `FADE` env knobs).                                                                                                      |
+| `run-views.sh`                                                                                               | Re-run just the tour (all viewports) against already-running servers.                                                                                                                           |
+| `diag.mjs`                                                                                                   | Minimal load/console diagnostic for one viewport (debugging).                                                                                                                                   |
 | `shot-settings-dark.mjs` / `shot-activity-profile-nearby.mjs` / `shot-offline-queue.mjs` / `shot-mobile.mjs` | One-off stills (settings in dark mode; activity, profile, nearby and one-tap log; the offline log queue; the mobile map and sheet) against an already-served app on the port each script names. |
 
 ### What's automatic vs. maintained
@@ -73,8 +73,8 @@ One command, hermetic, against a fresh temp SQLite DB:
 - **The set of top-level pages** — **auto-discovered.** Desktop enumerates the `NavRail` at runtime;
   tablet/mobile enumerate the `Profile → Advanced` tools (their deliberate home for extra pages). A
   newly added destination is captured **without editing the tour**.
-- **Interaction-gated dialogs** (filter, cache detail, hide-a-cache) and the journey *order* — these
-  stay scripted as `step(...)` calls. Only a brand-new *dialog* needs a new `step`.
+- **Interaction-gated dialogs** (filter, cache detail, hide-a-cache) and the journey _order_ — these
+  stay scripted as `step(...)` calls. Only a brand-new _dialog_ needs a new `step`.
 - **Navigation contract** — discovery keys off the rail `button[title]`, the `.nav-desktop` / `.tabbar`
   primary buttons, and emoji/glyph-prefixed buttons under the Advanced disclosure. Rename those
   patterns and the matching step skips (logged), so the contract is the only thing to keep in sync.
@@ -121,16 +121,16 @@ out/teaser.png      the composed poster (hero)
 
 ## Knobs
 
-| env | default | meaning |
-|-----|---------|---------|
-| `PORT_API` / `PORT_WEB` | `8799` / `4199` (tour) · `8787` / `4173` (poster) | gateway / preview ports |
-| `API_BASE` | `http://127.0.0.1:<PORT_API>` | gateway base for seeding |
-| `BASE` | `http://127.0.0.1:<PORT_WEB>` | app base for the crawl |
-| `VIEW` | all | tour viewport: `desktop` / `tablet` / `mobile` |
-| `run-tour.sh desktop mobile` | `desktop tablet mobile` | positional arguments: the viewports `run-tour.sh` captures |
-| `SKIP_VIDEO` | `0` | `1`: capture the frames only, without assembling the video (`run-docs.sh` sets it) |
-| `HOLD` / `FADE` | `2.4` / `0.45` | video per-step seconds / crossfade seconds |
-| `PW_CHROMIUM` | `/opt/pw-browsers/chromium` if present | Chromium executable |
-| `INGEST_SECRET` | `change-me` | matches the gateway secret (for the Tier-A RF seed) |
+| env                          | default                                           | meaning                                                                            |
+| ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `PORT_API` / `PORT_WEB`      | `8799` / `4199` (tour) · `8787` / `4173` (poster) | gateway / preview ports                                                            |
+| `API_BASE`                   | `http://127.0.0.1:<PORT_API>`                     | gateway base for seeding                                                           |
+| `BASE`                       | `http://127.0.0.1:<PORT_WEB>`                     | app base for the crawl                                                             |
+| `VIEW`                       | all                                               | tour viewport: `desktop` / `tablet` / `mobile`                                     |
+| `run-tour.sh desktop mobile` | `desktop tablet mobile`                           | positional arguments: the viewports `run-tour.sh` captures                         |
+| `SKIP_VIDEO`                 | `0`                                               | `1`: capture the frames only, without assembling the video (`run-docs.sh` sets it) |
+| `HOLD` / `FADE`              | `2.4` / `0.45`                                    | video per-step seconds / crossfade seconds                                         |
+| `PW_CHROMIUM`                | `/opt/pw-browsers/chromium` if present            | Chromium executable                                                                |
+| `INGEST_SECRET`              | `change-me`                                       | matches the gateway secret (for the Tier-A RF seed)                                |
 
 The `tour/` and `out/` directories are git-ignored; only the tooling is tracked.

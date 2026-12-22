@@ -28,7 +28,13 @@ const PAIRS: Pair[] = [
     behind: "var(--surface-2)",
     min: 4.5,
   },
-  { name: "secondary text on the rail", fg: "var(--muted)", bg: "var(--rail-bg)", behind: "var(--rail-bg)", min: 4.5 },
+  {
+    name: "inactive rail item",
+    fg: "var(--chrome-ink-muted)",
+    bg: "var(--rail-bg)",
+    behind: "var(--rail-bg)",
+    min: 4.5,
+  },
   {
     name: "data text on an operator panel",
     fg: "var(--ink-2)",
@@ -82,8 +88,8 @@ const PAIRS: Pair[] = [
   },
   {
     name: "active rail item",
-    fg: "var(--heading)",
-    bg: "var(--selected-bg)",
+    fg: "var(--chrome-ink)",
+    bg: "var(--chrome-on-bg)",
     behind: "var(--rail-bg)",
     min: 4.5,
   },
@@ -178,35 +184,26 @@ const PAIRS: Pair[] = [
   },
   { name: "Tier A icon on a panel", fg: "var(--tier-a-text)", bg: "var(--surface)", min: 3 },
   { name: "Tier B icon on a panel", fg: "var(--tier-b-text)", bg: "var(--surface)", min: 3 },
-  { name: "rail focus ring on the rail", fg: "var(--heading)", bg: "var(--rail-bg)", behind: "var(--rail-bg)", min: 3 },
-  // the landing hero: its fixed tokens over the scrim's lightest end, with a white pixel of the photo behind it (the
-  // worst case); the visual harness measures the rendered photo itself (test/visual/run.mjs heroContrast)
-  ...(
-    [
-      ["hero text over the photo", "var(--hero-ink)", 4.5],
-      ["hero eyebrow over the photo", "var(--hero-accent-text)", 4.5],
-      ["hero slogan's large accent words over the photo", "var(--hero-accent)", 3],
-      ["hero links and focus ring over the photo", "var(--hero-heading)", 4.5],
-    ] as const
-  ).map(([name, fg, min]): Pair => ({ name, fg, bg: "var(--hero-scrim-top)", behind: "oklch(1 0 0)", min })),
-  ...(
-    [
-      ["text in the landing's terminal card", "var(--hero-term-ink)"],
-      ["quiet text in the landing's terminal card", "var(--hero-term-dim)"],
-    ] as const
-  ).map(([name, fg]): Pair => ({
-    name,
-    fg,
-    bg: "color-mix(in oklch, var(--shade) 64%, var(--hero-term-bg))",
-    min: 4.5,
-  })),
-  { name: "text on the hero's primary button", fg: "var(--hero-accent-ink)", bg: "var(--hero-accent)", min: 4.5 },
   {
-    name: "text on the hero's secondary button",
-    fg: "var(--hero-control-ink)",
-    bg: "var(--hero-control-bg)",
-    min: 4.5,
+    name: "rail focus ring on the rail",
+    fg: "var(--chrome-ink)",
+    bg: "var(--rail-bg)",
+    behind: "var(--rail-bg)",
+    min: 3,
   },
+  // the receipt keeps its own dark ground in every theme
+  ...(
+    [
+      ["packet text on the receipt", "var(--receipt-ink)", "var(--receipt-bg)"],
+      ["the instance's remarks on the receipt", "var(--receipt-dim)", "var(--receipt-bg)"],
+      ["the sender on the receipt", "var(--receipt-call)", "var(--receipt-bg)"],
+      ["the tier's name on the receipt", "var(--receipt-tier)", "var(--receipt-bg)"],
+      ["the receipt's header", "var(--receipt-ink)", "var(--receipt-bar)"],
+    ] as const
+  ).map(([name, fg, bg]): Pair => ({ name, fg, bg, min: 4.5 })),
+  { name: "picked segment", fg: "var(--segment-on-ink)", bg: "var(--segment-on-bg)", min: 4.5 },
+  { name: "outline of a control on the chrome", fg: "var(--chrome-line)", bg: "var(--topbar-bg)", min: 3 },
+  { name: "the green line under the current item", fg: "var(--accent)", bg: "var(--topbar-bg)", min: 3 },
 ];
 
 const THEMES: Theme[] = ["dark", "light", "phosphor"];

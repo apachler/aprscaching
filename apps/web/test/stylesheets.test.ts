@@ -59,9 +59,7 @@ describe("colours", () => {
   it("finds a colour literal and passes a token", () => {
     expect(colourLiterals(".a { color: oklch(0.8 0.03 220); }")).toHaveLength(1);
     expect(colourLiterals(".a { background: color-mix(in oklch, var(--shade) 64%, #333); }")).toHaveLength(1);
-    expect(colourLiterals(".a { background: color-mix(in oklch, var(--shade) 64%, var(--hero-term-bg)); }")).toEqual(
-      [],
-    );
+    expect(colourLiterals(".a { background: color-mix(in oklch, var(--shade) 64%, var(--receipt-bg)); }")).toEqual([]);
   });
 
   it("writes colours only in tokens.css", () => {
@@ -108,7 +106,7 @@ describe("motion", () => {
     const animated = blocks
       .filter((b) => /(?:^|[;\s])animation\s*:\s*(?!none)/.test(b.body))
       .flatMap((b) => b.selectors);
-    expect(animated.length).toBeGreaterThan(2);
+    expect(animated.length).toBeGreaterThan(1);
     const skewed = (sel: string) =>
       blocks.some(
         (b) =>

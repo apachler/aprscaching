@@ -9,22 +9,22 @@ aprsc, Direwolf, the kernel Linux AX.25 stack. Three tiers:
 
 Every connection protocol the stack speaks, and which REAL partner implementation asserts it:
 
-| protocol | real partner | asserted by | notes |
-|---|---|---|---|
-| AXUDP (AX.25-in-UDP + RFC 1226 CRC trailer) | LinBPQ (BPQAXIP), ax25ipd, JNOS, TNN | `bpq-loop`, `fbb-ax25`, `extra-peers` | trailer codec also unit-tested (`packages/ax25` axip-crc, ingest socket tests) |
-| NET/ROM NODES broadcasts (both directions) | LinBPQ, TNN, JNOS | `bpq-loop`, `extra-peers` | acs learns the peer AND the peer learns ACS |
-| AX.25 v2.2 connected mode (SABM/I-frames) | LinBPQ dials our node; we dial LinBPQ and F6FBB | `bpq-loop` (`C 1 OE1ACS-7`), `bpq-dial`, `fbb-ax25` | our LAPB answers a real initiator, and connects to BPQ's node and to FBB's BBS call through ax25ipd and the kernel stack |
-| FBB forwarding (SID · FA/FB proposals · LZHUF B0/B1) | F6FBB over telnet, LinBPQ when its mail app runs | `fbb-forward`, `fbb-smoke` + explicit SKIP in `bpq-loop` | `fbb-forward` runs a full ASCII mail exchange both ways with F6FBB; the local loop asserts the session against our own responder every run |
-| KISS TCP (FEND/FESC escaping · type byte · frame boundaries · UI both ways) | kernel Linux AX.25 (mkiss via `kissnetd`) | `kiss-kernel` | the kernel's mkiss CRC probe (SMACK, then FlexNet) is asserted as it arrives |
-| AX.25 connected mode over KISS (SABM and SABME, I-frames, DISC) | kernel Linux AX.25 + `ax25d` | `kiss-kernel` | our LAPB initiator, modulo 8 and 128, against the kernel's |
-| APRS-IS (login/passcode · server-side filter · stream) | aprsc (the core APRS-IS server) | `aprsis-loop` | beacon travels driver → aprsc → acs ingest → gateway API |
-| KISS TCP (the ingest's KISS TNC client) | Direwolf | `direwolf-loop` | keys one Direwolf, hears the other, over Bell-202 1200 bd AFSK |
-| AGWPE (`X` register · `k` raw monitor · `K` raw send) | Direwolf (AGW port :8000) | `direwolf-loop` | both directions against the KISS client, through the modems |
-| RX-IGate (RF → APRS-IS, `qAO,<igate>` for a receive-only gate) | Direwolf + aprsc | `direwolf-loop` | the acs ingest gates what its Direwolf hears; an `RFONLY` path is held back |
-| KISS TCP server (the ingest's KISS server, a third-party client dialling it) | Direwolf's `kissutil` | `kiss-server-loop` | `kissutil` prints a frame the ingest's TNC heard over AFSK; with transmit off, a frame it sends never reaches the air |
-| Soundcard port (Direwolf's modem in WebAssembly, `SOUNDCARD_FEC` off / fx25 / il2p) | native Direwolf | `soundcard-direwolf-loop` | the port and a native Direwolf exchange frames both ways over the audio cable, in AX.25, FX.25 and IL2P; a heard frame is the receiving site's local RF hearing in every framing |
-| Telnet consoles | LinBPQ, F6FBB, TNN, JNOS | all drivers | reachability + banner/gate assertions |
-| INP3 (RIF/L3RTT) | TNN (TheNet lineage) | `extra-peers` once the TNN leg is green | asserted stack-vs-stack in the local loop every run |
+| protocol                                                                            | real partner                                     | asserted by                                              | notes                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AXUDP (AX.25-in-UDP + RFC 1226 CRC trailer)                                         | LinBPQ (BPQAXIP), ax25ipd, JNOS, TNN             | `bpq-loop`, `fbb-ax25`, `extra-peers`                    | trailer codec also unit-tested (`packages/ax25` axip-crc, ingest socket tests)                                                                                                   |
+| NET/ROM NODES broadcasts (both directions)                                          | LinBPQ, TNN, JNOS                                | `bpq-loop`, `extra-peers`                                | acs learns the peer AND the peer learns ACS                                                                                                                                      |
+| AX.25 v2.2 connected mode (SABM/I-frames)                                           | LinBPQ dials our node; we dial LinBPQ and F6FBB  | `bpq-loop` (`C 1 OE1ACS-7`), `bpq-dial`, `fbb-ax25`      | our LAPB answers a real initiator, and connects to BPQ's node and to FBB's BBS call through ax25ipd and the kernel stack                                                         |
+| FBB forwarding (SID · FA/FB proposals · LZHUF B0/B1)                                | F6FBB over telnet, LinBPQ when its mail app runs | `fbb-forward`, `fbb-smoke` + explicit SKIP in `bpq-loop` | `fbb-forward` runs a full ASCII mail exchange both ways with F6FBB; the local loop asserts the session against our own responder every run                                       |
+| KISS TCP (FEND/FESC escaping · type byte · frame boundaries · UI both ways)         | kernel Linux AX.25 (mkiss via `kissnetd`)        | `kiss-kernel`                                            | the kernel's mkiss CRC probe (SMACK, then FlexNet) is asserted as it arrives                                                                                                     |
+| AX.25 connected mode over KISS (SABM and SABME, I-frames, DISC)                     | kernel Linux AX.25 + `ax25d`                     | `kiss-kernel`                                            | our LAPB initiator, modulo 8 and 128, against the kernel's                                                                                                                       |
+| APRS-IS (login/passcode · server-side filter · stream)                              | aprsc (the core APRS-IS server)                  | `aprsis-loop`                                            | beacon travels driver → aprsc → acs ingest → gateway API                                                                                                                         |
+| KISS TCP (the ingest's KISS TNC client)                                             | Direwolf                                         | `direwolf-loop`                                          | keys one Direwolf, hears the other, over Bell-202 1200 bd AFSK                                                                                                                   |
+| AGWPE (`X` register · `k` raw monitor · `K` raw send)                               | Direwolf (AGW port :8000)                        | `direwolf-loop`                                          | both directions against the KISS client, through the modems                                                                                                                      |
+| RX-IGate (RF → APRS-IS, `qAO,<igate>` for a receive-only gate)                      | Direwolf + aprsc                                 | `direwolf-loop`                                          | the acs ingest gates what its Direwolf hears; an `RFONLY` path is held back                                                                                                      |
+| KISS TCP server (the ingest's KISS server, a third-party client dialling it)        | Direwolf's `kissutil`                            | `kiss-server-loop`                                       | `kissutil` prints a frame the ingest's TNC heard over AFSK; with transmit off, a frame it sends never reaches the air                                                            |
+| Soundcard port (Direwolf's modem in WebAssembly, `SOUNDCARD_FEC` off / fx25 / il2p) | native Direwolf                                  | `soundcard-direwolf-loop`                                | the port and a native Direwolf exchange frames both ways over the audio cable, in AX.25, FX.25 and IL2P; a heard frame is the receiving site's local RF hearing in every framing |
+| Telnet consoles                                                                     | LinBPQ, F6FBB, TNN, JNOS                         | all drivers                                              | reachability + banner/gate assertions                                                                                                                                            |
+| INP3 (RIF/L3RTT)                                                                    | TNN (TheNet lineage)                             | `extra-peers` once the TNN leg is green                  | asserted stack-vs-stack in the local loop every run                                                                                                                              |
 
 Not coverable in CI — validated at deploy on real hardware: Web Serial KISS / BLE-KISS /
 Meshtastic over Web Serial / soundcard Bell-202 AFSK (browser + radio hardware), KISS TCP against
@@ -64,15 +64,15 @@ Debug tools: `probe-bbs.mjs` (dial any AXUDP BBS and run a no-traffic F-protocol
 
 ## 2. Containerized peers — `docker-compose.yml`
 
-| service  | software | speaks | privileges |
-|----------|----------|--------|------------|
-| `acs`    | our gateway + ingest | AXUDP · NET/ROM · FBB fwd | none |
-| `linbpq` | G8BPQ LinBPQ | AXUDP · NET/ROM · FBB fwd (B1/B2 capable) | none |
-| `fbb`    | F6FBB (Ubuntu `fbb` package) | kernel AX.25 ⇄ AXUDP via `ax25ipd` · telnet :6300 | privileged + host network + host `ax25`/`mkiss` |
-| `tnn`    | TheNetNode | AXUDP · NET/ROM (TheNet lineage) | none |
-| `jnos`   | JNOS 2.0 | AXUDP · NET/ROM · FBB fwd | none |
-| `aprsc`  | aprsc (OH7LZB) | APRS-IS (login · filter · stream) | none |
-| `ax25kernel` | kernel AX.25 (mkiss, `kissnetd`, `ax25d`) | KISS TCP :8001 · AX.25 connected mode | privileged + host network + host `ax25`/`mkiss` |
+| service      | software                                  | speaks                                            | privileges                                      |
+| ------------ | ----------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| `acs`        | our gateway + ingest                      | AXUDP · NET/ROM · FBB fwd                         | none                                            |
+| `linbpq`     | G8BPQ LinBPQ                              | AXUDP · NET/ROM · FBB fwd (B1/B2 capable)         | none                                            |
+| `fbb`        | F6FBB (Ubuntu `fbb` package)              | kernel AX.25 ⇄ AXUDP via `ax25ipd` · telnet :6300 | privileged + host network + host `ax25`/`mkiss` |
+| `tnn`        | TheNetNode                                | AXUDP · NET/ROM (TheNet lineage)                  | none                                            |
+| `jnos`       | JNOS 2.0                                  | AXUDP · NET/ROM · FBB fwd                         | none                                            |
+| `aprsc`      | aprsc (OH7LZB)                            | APRS-IS (login · filter · stream)                 | none                                            |
+| `ax25kernel` | kernel AX.25 (mkiss, `kissnetd`, `ax25d`) | KISS TCP :8001 · AX.25 connected mode             | privileged + host network + host `ax25`/`mkiss` |
 
 ```bash
 docker compose -f tools/interop/docker-compose.yml up -d acs linbpq
@@ -96,12 +96,12 @@ modules are not PR-gating dependencies).
 Two Direwolf modems joined by an audio cable, our full stack and aprsc, in the weekly `transports`
 workflow (scheduled + manual dispatch, kept out of the `interop` run):
 
-| service | software | role |
-|---------|----------|------|
-| `dw-a`  | Direwolf 1.7 (Ubuntu archive) | KISS TCP modem for the driver and the acs ingest |
-| `dw-b`  | Direwolf 1.7 (Ubuntu archive) | AGWPE modem for the driver |
-| `acs`   | our gateway + ingest | KISS TNC on `dw-a`, RX-IGate to `aprsc` |
-| `aprsc` | aprsc (OH7LZB) | the APRS-IS server the IGate logs in to |
+| service                                  | software                      | role                                                                                 |
+| ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
+| `dw-a`                                   | Direwolf 1.7 (Ubuntu archive) | KISS TCP modem for the driver and the acs ingest                                     |
+| `dw-b`                                   | Direwolf 1.7 (Ubuntu archive) | AGWPE modem for the driver                                                           |
+| `acs`                                    | our gateway + ingest          | KISS TNC on `dw-a`, RX-IGate to `aprsc`                                              |
+| `aprsc`                                  | aprsc (OH7LZB)                | the APRS-IS server the IGate logs in to                                              |
 | `dw-sc-ax25`, `dw-sc-fx25`, `dw-sc-il2p` | Direwolf 1.7 (Ubuntu archive) | partners of the ingest's soundcard port, each transmitting in one framing (`TXMODE`) |
 
 ```bash
@@ -152,10 +152,10 @@ prompt (the smoke asserts that too), and a known one without modem access logs i
 fresh data volume `start.sh` registers two users through the sysop console (`xfbbC -c -r -i OE1TST
 -w password`, the `passwd.sys` default), with `EU <call>` and the flags set as `<flag> ON`:
 
-| call | flags | password | role |
-|---|---|---|---|
+| call     | flags                     | password   | role                                             |
+| -------- | ------------------------- | ---------- | ------------------------------------------------ |
 | `OE1TST` | `M` (modem/telnet access) | `interop2` | the sysop and the mailbox user the test reads as |
-| `OE1ACS` | `B` (BBS), `M` | `interop1` | the APRScaching forwarding partner |
+| `OE1ACS` | `B` (BBS), `M`            | `interop1` | the APRScaching forwarding partner               |
 
 `EU` on an existing call asks `Delete <call> (Y/N) ?` first and on an unknown call `Create it
 (Y/N) ?`; the console callsign itself exists from the moment the console connects. The container

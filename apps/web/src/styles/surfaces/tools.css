@@ -192,7 +192,6 @@
     color: var(--muted);
     font-size: var(--text-caption);
     letter-spacing: 0.06em;
-    text-transform: uppercase;
     padding: 0 var(--space-sm) 3px 0;
   }
   .tp-table td {
