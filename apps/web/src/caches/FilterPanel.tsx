@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { FILTER_TYPES, TYPE_META, typeGlyph } from "../cacheTypes.js";
-import { useTheme } from "../format.js";
+import { FILTER_TYPES, TYPE_META } from "../cacheTypes.js";
 import { Panel, useToast, Button, Icon, ChipToggle } from "../ui/index.js";
 import { Switch } from "../ui/Switch.js";
 import { saveView, exportPath, type MapViewState } from "../api.js";
@@ -47,7 +46,6 @@ export function FilterPanel(props: {
 }) {
   const { filters, setFilters } = props;
   const toast = useToast();
-  const phosphor = useTheme() === "phosphor";
   /** The export of the caches in view, or why the view is too wide for one (the read API's box limit). */
   function viewExport(path: (bbox: [number, number, number, number]) => string): string | { refuse: string } {
     const b = props.getBbox();
@@ -100,7 +98,8 @@ export function FilterPanel(props: {
           const on = filters.types.includes(t);
           return (
             <ChipToggle key={t} pressed={on} onChange={() => toggle(t)}>
-              <span aria-hidden="true">{typeGlyph(m, phosphor)}</span> {m.label}
+              <Icon name={m.icon} size={15} cp437={m.cog} className="lead-ic" />
+              {m.label}
             </ChipToggle>
           );
         })}

@@ -41,7 +41,6 @@
   }
   .pt-cbtn .pt-state {
     color: var(--muted);
-    text-transform: uppercase;
   }
   /* a channel's close mark: inside the tab, for the pointer; the keyboard closes with Delete */
   .pt-cbtn .tab-x {
@@ -159,7 +158,7 @@
   }
   /* the station-type colour arrives as --tag (a tool may recolour a line) */
   .pt-mon-tag {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--tag);
   }
   .pt-ctext input {

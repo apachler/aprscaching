@@ -16,7 +16,6 @@ import {
   CommandBlock,
   ConfirmProvider,
   Disclosure,
-  DtBars,
   EmptyState,
   ErrorState,
   Group,
@@ -30,6 +29,7 @@ import {
   Switch,
   TierBadge,
   TierChip,
+  Receipt,
   ToastProvider,
   useConfirm,
   useToast,
@@ -65,12 +65,14 @@ const COLOURS: { group: string; tokens: [name: string, role: string][] }[] = [
   {
     group: "Brand and action",
     tokens: [
-      ["--brand", "chrome blue"],
+      ["--brand", "tints and selection"],
       ["--accent", "the one action colour (fill)"],
       ["--accent-ink", "text on the accent"],
-      ["--topbar-bg", "the top bar"],
+      ["--topbar-bg", "the top bar, heroes and join bands"],
       ["--chrome-ink", "text on chrome"],
-      ["--rail-bg", "the nav rail"],
+      ["--rail-bg", "the nav rail and the footer"],
+      ["--terrain", "contour lines on the deep blue"],
+      ["--receipt-bg", "the find receipt"],
     ],
   },
   {
@@ -90,14 +92,14 @@ const COLOURS: { group: string; tokens: [name: string, role: string][] }[] = [
 ];
 
 const TYPE_ROLES: [role: string, sample: string, font?: string][] = [
-  ["--text-display", "Geocaching, on the air.", "var(--font-brand)"],
-  ["--text-title-lg", "Run an instance", "var(--font-brand)"],
-  ["--text-title", "Schlossberg clock tower", "var(--font-brand)"],
+  ["--text-display", "Geocaching, on the air."],
+  ["--text-title-lg", "Run an instance"],
+  ["--text-title", "Schlossberg clock tower"],
   ["--text-heading", "Coordinates"],
   ["--text-input", "Type a callsign"],
   ["--text-body", "A small container with a logbook, verified on the air."],
   ["--text-data", "OE8APR-7 · 47.0763° 15.4378° · JN77rb", "var(--font-mono)"],
-  ["--text-label", "DIFFICULTY"],
+  ["--text-label", "Difficulty"],
   ["--text-caption", "Logged 2 h ago"],
   ["--text-micro", "Nearby"],
 ];
@@ -281,11 +283,20 @@ function Primitives() {
         <div className="uikit-row">
           <Stat label="Finds">97</Stat>
           <Stat label="Points">355</Stat>
-          <div>
-            <span className="ulabel">Difficulty</span>
-            <DtBars value={3} />
-          </div>
         </div>
+      </div>
+
+      <h3>Find receipt</h3>
+      <div className="uikit-grid2">
+        <Receipt heard="RF · 144.800 MHz" when="10:42Z" tier="A" label="A radio-verified find">
+          <p>
+            <b>OE8APR-7</b>&gt;APZACG,WIDE1-1:
+          </p>
+          <p>:OE8APR-15:FOUND AC0001</p>
+          <p>
+            <i>heard direct by OE8XBM-10 · 18 m from the cache</i>
+          </p>
+        </Receipt>
       </div>
 
       <h3>Switches and segmented controls</h3>

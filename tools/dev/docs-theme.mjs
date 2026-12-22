@@ -90,16 +90,15 @@ const gen =
 
 const committed = [
   ...[
-    "Fredoka-500.woff2",
-    "Fredoka-600.woff2",
-    "Fredoka-700.woff2",
+    "IBMPlexSans-400.woff2",
+    "IBMPlexSans-600.woff2",
     "IBMPlexMono-400.woff2",
     "IBMPlexMono-500.woff2",
     "IBMPlexMono-600.woff2",
-    "OFL-Fredoka.txt",
+    "OFL-IBMPlexSans.txt",
     "OFL-IBMPlexMono.txt",
   ].map((f) => [join(web, "public/fonts", f), `assets/fonts/${f}`]),
-  [join(web, "public/brand/beacon-green.png"), "assets/brand/beacon-green.png"],
+  [join(web, "public/brand/wordmark.png"), "assets/brand/wordmark.png"],
   [join(web, "public/icons/favicon-32x32.png"), "assets/brand/favicon.png"],
 ];
 

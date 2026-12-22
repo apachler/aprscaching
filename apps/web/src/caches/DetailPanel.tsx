@@ -17,9 +17,9 @@ import {
   type Spot,
 } from "../api.js";
 import { webLink, type CacheLogEntry } from "@aprscaching/shared";
-import { typeMeta, typeGlyph } from "../cacheTypes.js";
+import { typeMeta } from "../cacheTypes.js";
 import { ExportButton } from "../exports/ExportButton.js";
-import { useFmt, useTheme } from "../format.js";
+import { useFmt } from "../format.js";
 import { maidenhead, haversine } from "../map/geo.js";
 import { GLANCE_MAX_AGE_MS, isFresh, lastFix, locationSupport, requestFix } from "../geo/location.js";
 import {
@@ -33,7 +33,7 @@ import {
   TIER_NAME,
   TIER_DESC,
   Hint,
-  DtBars,
+  Receipt,
   Stat,
   LoadMore,
   useToast,
@@ -56,6 +56,7 @@ import { syncNote } from "../log/syncNote.js";
 import { TERMS } from "../terms.js";
 import { ContentMenu } from "../moderation/ContentMenu.js";
 import { PacketRoute } from "../packet/PacketRoute.js";
+import { routeView } from "../packet/route.js";
 
 /** A point on the globe. */
 type LatLon = { lat: number; lon: number };
@@ -109,9 +110,12 @@ export function DetailPanel(props: {
   const c = props.detail;
   const meta = typeMeta(c.type);
   const fmt = useFmt();
-  const phosphor = useTheme() === "phosphor";
   const toast = useToast();
   const [fav, setFav] = useState({ on: c.favorited, count: c.favorites });
+  const [rating, setRating] = useState(c.rating);
+  useEffect(() => {
+    setRating(c.rating);
+  }, [c.id, c.rating]);
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [c.id]);
   const [finding, setFinding] = useState(false);
@@ -255,13 +259,11 @@ export function DetailPanel(props: {
           ) : null}
         </div>
       )}
-      <div className="detail-meta">
+      <div className="detail-meta" data-tour="cache">
         <span className="typechip" data-ctype={c.type}>
-          <span aria-hidden="true">{typeGlyph(meta, phosphor)}</span> {meta.label}
+          <Icon name={meta.icon} size={14} cp437={meta.cog} /> {meta.label}
         </span>
-        <span className="srcchip">
-          {c.source === "native" ? "APRScaching" : `imported · ${c.sourceName ?? c.source}`}
-        </span>
+        {c.source !== "native" && <span className="srcchip">imported · {c.sourceName ?? c.source}</span>}
         <span className="dataval">{c.code}</span>
       </div>
       <p className="muted mt-1">
@@ -300,18 +302,46 @@ export function DetailPanel(props: {
         </div>
       )}
 
-      <div className="detail-stats" data-tour="cache">
+      {/* the page's one primary action, near the top; keyed per cache, like the stage list below: a log result, a
+          note draft or a stage list belongs to the cache it was made for */}
+      <LogForm
+        key={`log-${c.id}`}
+        cacheId={c.id}
+        cacheCode={c.code}
+        cacheLat={c.lat ?? null}
+        cacheLon={c.lon ?? null}
+        callsign={callsign}
+        isOwner={!!callsign && baseOf(callsign) === baseOf(c.ownerCall)}
+        cacheStatus={c.status}
+        yourLog={c.yourLog}
+        onLogged={props.onLogged}
+        onSignIn={props.onSignIn}
+        logRequest={logRequest}
+        onOutbox={props.onOutbox}
+        focusRequest={props.logFocus}
+      />
+
+      <div className="detail-stats">
         <Stat label="Difficulty">
-          <DtBars value={c.difficulty} />
-          <div className="mt-2">{c.difficulty.toFixed(1)} / 5</div>
+          {c.difficulty} <span className="muted">/ 5</span>
         </Stat>
         <Stat label="Terrain">
-          <DtBars value={c.terrain} />
-          <div className="mt-2">{c.terrain.toFixed(1)} / 5</div>
+          {c.terrain} <span className="muted">/ 5</span>
         </Stat>
+        {rating.policy !== "off" && (
+          <Stat label="Rating">
+            {rating.avg != null ? (
+              <>
+                {rating.avg.toFixed(1)} <span className="muted">of {rating.count}</span>
+              </>
+            ) : (
+              <span className="muted">none yet</span>
+            )}
+          </Stat>
+        )}
       </div>
 
-      <RatingWidget cacheId={c.id} callsign={callsign} rating={c.rating} onToast={toast} />
+      <RatingWidget cacheId={c.id} callsign={callsign} rating={rating} onRated={setRating} onToast={toast} />
 
       {grid && (
         <div className="coordblock">
@@ -322,11 +352,11 @@ export function DetailPanel(props: {
             </Button>
           </div>
           <div className="coordblock-g">
-            <span className="k">LAT/LON</span>
+            <span className="k">Lat, lon</span>
             <span className="v">
-              {c.lat!.toFixed(4)}° · {c.lon!.toFixed(4)}°
+              {c.lat!.toFixed(4)}°, {c.lon!.toFixed(4)}°
             </span>
-            <span className="k">GRID</span>
+            <span className="k">Grid</span>
             <span className="v">{grid}</span>
           </div>
           <NavigateCache lat={c.lat!} lon={c.lon!} title={c.title} onFind={() => setFinding(true)} />
@@ -408,6 +438,7 @@ export function DetailPanel(props: {
         )}
       </p>
       {c.description && <p className="desc">{c.description}</p>}
+      <LatestFind logs={c.logs} />
       {c.hint && (
         <Disclosure label="Hint">
           <p>{c.hint}</p>
@@ -448,25 +479,7 @@ export function DetailPanel(props: {
         </div>
       )}
 
-      {/* keyed per cache: a log result, a note draft or a stage list belongs to the cache it was made for */}
       {c.stageCount > 0 && <StagesSection key={`stages-${c.id}`} cacheId={c.id} callsign={callsign} />}
-
-      <LogForm
-        key={`log-${c.id}`}
-        cacheId={c.id}
-        cacheCode={c.code}
-        cacheLat={c.lat ?? null}
-        cacheLon={c.lon ?? null}
-        callsign={callsign}
-        isOwner={!!callsign && baseOf(callsign) === baseOf(c.ownerCall)}
-        cacheStatus={c.status}
-        yourLog={c.yourLog}
-        onLogged={props.onLogged}
-        onSignIn={props.onSignIn}
-        logRequest={logRequest}
-        onOutbox={props.onOutbox}
-        focusRequest={props.logFocus}
-      />
 
       {c.findsByMonth && c.findsByMonth.some((m) => m.n > 0) && (
         <div className="findstrend">
@@ -511,19 +524,58 @@ export function DetailPanel(props: {
   );
 }
 
-/** Owner-gated 1–5 star rating. Shows the aggregate; lets a permitted caller set/replace theirs. */
-function RatingWidget(props: { cacheId: number; callsign: string; rating: CacheRating; onToast: (m: string) => void }) {
-  const [r, setR] = useState(props.rating);
+/**
+ * The newest find in the logbook as a receipt: the packet's sender and path when one was scored, and why it earned
+ * its tier. It shows only what the log holds; a logbook without a find shows nothing.
+ */
+function LatestFind(props: { logs: CacheLogEntry[] }) {
+  const fmt = useFmt();
+  const l = props.logs.find((x) => x.logType === "found");
+  if (!l) return null;
+  const tier: Tier = l.verified ? ((l.tier ?? "C") as Tier) : "C";
+  const r = l.route;
+  return (
+    <section className="latest-find">
+      <h3 className="section-h">Latest find</h3>
+      <Receipt
+        tier={tier}
+        label={`The latest find, by ${l.loggerCall}`}
+        heard={r ? (r.attested ? `RF · ${r.site ?? "attested receiver"}` : "APRS packet") : "Logged in the app"}
+        when={fmt.ago(l.ts)}
+      >
+        <p>
+          <b>{r?.src ?? l.loggerCall}</b>
+          {r && `>${r.path}`}
+        </p>
+        <p>
+          <i>{r ? routeView(r).why : TIER_DESC[tier]}</i>
+        </p>
+        {l.distanceM != null && (
+          <p>
+            <i>{fmt.distance(l.distanceM)} from the cache</i>
+          </p>
+        )}
+      </Receipt>
+    </section>
+  );
+}
+
+/** Owner-gated 1–5 star rating: lets a permitted caller set or replace theirs, or says what it takes to rate. */
+function RatingWidget(props: {
+  cacheId: number;
+  callsign: string;
+  rating: CacheRating;
+  onRated: (r: CacheRating) => void;
+  onToast: (m: string) => void;
+}) {
+  const r = props.rating;
   const [hover, setHover] = useState(0);
-  useEffect(() => {
-    setR(props.rating);
-  }, [props.cacheId, props.rating]);
   if (r.policy === "off") return null;
   async function rate(stars: number) {
     if (!r.canRate) return;
     try {
       const res = await rateCache(props.cacheId, stars, props.callsign || undefined);
-      setR(res.rating);
+      props.onRated(res.rating);
       props.onToast(`Rated ${stars}★`);
     } catch (e) {
       props.onToast((e as Error).message);
@@ -532,18 +584,6 @@ function RatingWidget(props: { cacheId: number; callsign: string; rating: CacheR
   const shown = hover || r.mine || 0;
   return (
     <div className="rating">
-      <div className="rating-h">
-        <span className="ulabel">Rating</span>
-        <span className="rating-agg">
-          {r.avg != null ? (
-            <>
-              ★ {r.avg.toFixed(1)} <span className="muted">({r.count})</span>
-            </>
-          ) : (
-            <span className="muted">no ratings yet</span>
-          )}
-        </span>
-      </div>
       {r.canRate ? (
         <div className="rating-stars" role="radiogroup" aria-label="Rate this cache" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((s) => (
@@ -727,7 +767,7 @@ function ShareCache(props: { code: string; title: string; gpx: boolean; onToast:
           <Icon name="share" size={15} /> Copy link
         </Button>
         <Button onClick={() => setOpen((o) => !o)} aria-expanded={open} hint="Show a QR code that opens this cache">
-          ▦ QR
+          QR
         </Button>
         {props.gpx && (
           <ExportButton

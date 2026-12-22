@@ -1,0 +1,46 @@
+/* The find receipt: a radio log, dark in every theme, with the tier it earned below a tear-off line (ui/Receipt.tsx). */
+@layer components {
+  .receipt {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--receipt-bg);
+    color: var(--receipt-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.7;
+  }
+  .receipt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-md);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--receipt-bar);
+    font-weight: var(--weight-strong);
+  }
+  .receipt-body {
+    padding: var(--space-md) var(--space-lg);
+    overflow-wrap: anywhere; /* a packet wraps on a phone instead of scrolling */
+  }
+  .receipt-body p {
+    margin: 0;
+  }
+  .receipt-body b {
+    font-weight: var(--weight-strong);
+    color: var(--receipt-call);
+  }
+  .receipt-body i {
+    font-style: normal;
+    color: var(--receipt-dim);
+  }
+  .receipt-tier {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-lg);
+    border-top: 1px dashed var(--receipt-line);
+    font-weight: var(--weight-strong);
+    color: var(--receipt-tier);
+  }
+}

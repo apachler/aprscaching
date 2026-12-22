@@ -55,8 +55,8 @@ echo "==> crawl screenshots"
 ( cd "$HERE" && BASE="http://127.0.0.1:$PORT_WEB" OUT="$OUT" node shoot.mjs )
 
 echo "==> stage brand assets + compose poster"
-cp "$ROOT/apps/web/public/brand/wordmark.png" "$ROOT/apps/web/public/brand/bg.jpg" "$OUT/"
-cp "$ROOT/apps/web/public/fonts/Fredoka-500.woff2" "$ROOT/apps/web/public/fonts/Fredoka-700.woff2" "$OUT/"
+cp "$ROOT/apps/web/public/brand/wordmark.png" "$ROOT/apps/web/public/brand/contours.svg" "$OUT/"
+cp "$ROOT/apps/web/public/fonts/IBMPlexSans-400.woff2" "$ROOT/apps/web/public/fonts/IBMPlexSans-600.woff2" "$OUT/"
 cp "$HERE/teaser.html" "$OUT/"
 ( cd "$HERE" && OUT="$OUT" node teaser.mjs )
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useState, type CSSProperties } from "react";
-import { useFmt, useTheme } from "../format.js";
-import { typeMeta, typeGlyph } from "../cacheTypes.js";
+import { useFmt } from "../format.js";
+import { typeMeta } from "../cacheTypes.js";
 import { haversine, bearing8, maidenhead, boxAround } from "../map/geo.js";
 import { Panel, EmptyState, ErrorState, Icon, Badge, Button, Segmented } from "../ui/index.js";
 import { listAdoptions, type AdoptionListing, type BBox, type MapCache, type StationSummary } from "../api.js";
@@ -30,7 +30,6 @@ function AdoptionList(props: {
   onPick: (id: number) => void;
 }) {
   const fmt = useFmt();
-  const phosphor = useTheme() === "phosphor";
   const [rows, setRows] = useState<AdoptionListing[] | null>(null);
   const [err, setErr] = useState(false);
   const load = () => {
@@ -65,16 +64,16 @@ function AdoptionList(props: {
                   onClick={() => props.onPick(a.cacheId)}
                 >
                   <span className="ccard-ico" data-ctype={a.type} aria-hidden="true">
-                    {typeGlyph(meta, phosphor)}
+                    <Icon name={meta.icon} size={22} cp437={meta.cog} />
                   </span>
                   <span className="ccard-b">
                     <span className="ccard-name">{a.title}</span>
+                    <span className="ccard-dist">{d === Infinity ? "" : fmt.distance(d)}</span>
                     <span className="ccard-sub">
-                      <span className="mono">{a.code}</span> · {a.note}
+                      {a.code} · {a.note}
                     </span>
-                    <span className="ccard-meta">
+                    <span className="ccard-dt">
                       <Badge>{a.status}</Badge>
-                      <span className="ccard-dist">{d === Infinity ? "" : fmt.distance(d)}</span>
                     </span>
                   </span>
                 </Button>
@@ -105,7 +104,6 @@ export function NearbyPanel(props: {
 }) {
   const { map } = usePlatform();
   const fmt = useFmt();
-  const phosphor = useTheme() === "phosphor";
   const [filter, setFilter] = useState<Filter>("all");
   const loc = useLocate();
   const [fix, setFix] = useState<DeviceFix | null>(recentFix);
@@ -203,7 +201,6 @@ export function NearbyPanel(props: {
               {caches.map((m) => {
                 const meta = typeMeta(m.type);
                 const d = dist(m);
-                const src = m.source === "native" ? "APRScaching" : (m.sourceName ?? m.source);
                 return (
                   <li key={m.globalId}>
                     <Button
@@ -212,22 +209,21 @@ export function NearbyPanel(props: {
                       onClick={() => m.id != null && props.onPick(m.id)}
                     >
                       <span className="ccard-ico" data-ctype={m.type} aria-hidden="true">
-                        {typeGlyph(meta, phosphor)}
+                        <Icon name={meta.icon} size={22} cp437={meta.cog} />
                       </span>
                       <span className="ccard-b">
                         <span className="ccard-name">{m.title}</span>
-                        <span className="ccard-sub">
-                          {m.code} · {src}
+                        <span className="ccard-dist">
+                          {d === Infinity
+                            ? ""
+                            : `${fmt.distance(d)} ${here && m.lat != null && m.lon != null ? bearing8(here.lat, here.lon, m.lat, m.lon) : ""}`}
                         </span>
-                        <span className="ccard-meta">
-                          <span className="dtpill">
-                            D{m.difficulty}/T{m.terrain}
-                          </span>
-                          <span className="ccard-dist">
-                            {d === Infinity
-                              ? ""
-                              : `${fmt.distance(d)} ${here && m.lat != null && m.lon != null ? bearing8(here.lat, here.lon, m.lat, m.lon) : ""}`}
-                          </span>
+                        <span className="ccard-sub">
+                          {m.code}
+                          {m.source !== "native" && ` · ${m.sourceName ?? m.source}`}
+                        </span>
+                        <span className="ccard-dt">
+                          D{m.difficulty} T{m.terrain}
                         </span>
                       </span>
                     </Button>

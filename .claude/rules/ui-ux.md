@@ -146,6 +146,8 @@ group does.
 **Data display**
 - **List row** — scannable items (Nearby caches, logbook, station list). Consistent row anatomy.
 - **Table** — Shack tabular data (stats, port RX/TX) only; not for the cacher surface.
+- **Receipt** — a find as the instance recorded it (`Receipt`): how it was heard, the packet, what was checked, the
+  tier. The same block on the landing page, the cache page and the project's sites; real data only in the app.
 - **Badge / chip** — compact status/trust (`Tier A/B/C`, `RF`/`IS`, status colors). One shared
   component, color from tokens.
 - **Icon** — the one line-icon set (`Icon`): 24 px grid, `currentColor`. Phosphor draws the same places with
@@ -185,18 +187,17 @@ A component PR is incomplete if any applicable state is missing. Disabled contro
   users. It MUST live on a **dedicated, sysop-gated surface** (revealed only when the signed-in account
   is an operator, `ADMIN_CALLSIGNS`), and every write MUST be gated **server-side** (`requireSysop`),
   never merely hidden in the UI. A normal user MUST NOT see or reach it.
-- **Landing page (signed out):** "Live on the air", the instance's front door — a hero that keeps the brand
-  treatment in every theme (photo, slogan, the callsign field with **Join** as its one primary action, Explore the
-  live map beside it, the terminal card's find sequence, the instance's live counts), the two ways in (the game and
-  the Shack, each with its public tour), a band of the real map, the trust tiers and a short close. The longer
-  stories live on the project's own sites (`aprscaching.com`, `aprscaching.org`). Counts come from
+- **Landing page (signed out):** "Live on the air", the instance's front door — the header every APRScaching site
+  shares (Play, The Shack, Live map, Manual, Sign in), a hero on the deep blue with contour lines (slogan, the
+  callsign field with **Join** as its one primary action, Explore the live map as a link, a find receipt), the
+  instance's live counts, the two ways in (the game and the Shack, each with its public tour), a full-width band of
+  the real map, the trust tiers and the callsign field again. The longer stories live on the project's own sites (`aprscaching.com`, `aprscaching.org`). Counts come from
   `/api/v1/stats`; while they load the page shows skeletons, a count below its floor is left out, and on failure
   it shows nothing — never invented numbers. The callsign field is a real form to `/join`, so it works in the
-  prerendered copy too. **Motion budget:** one entrance and the
-  terminal card's sequence, `transform`/`opacity` only, nothing on scroll, none under reduced motion.
+  prerendered copy too. **Motion budget:** the find receipt's sequence, `transform`/`opacity` only, nothing on scroll, none under reduced motion.
   **Performance budget:** landing JS ≤ ~150 KB gzip beyond the shell (no MapLibre), CLS < 0.05, LCP ≤ 2.5 s,
-  AVIF/WebP srcsets and a preloaded hero. The landing ships as HTML in `index.html` (prerendered at build,
-  `vite-prerender.ts`), so it paints before the JS has loaded; the app's own landing replaces it, which is why
+  AVIF/WebP srcsets, the headline face preloaded, and a hero without a photo. The landing
+  ships as HTML in `index.html` (prerendered at build, `vite-prerender.ts`), so it paints before the JS has loaded; the app's own landing replaces it, which is why
   `Landing` renders the same with no session and no data.
 - **Public tours** (`/tour/game`, `/tour/shack`): the whole app on the demo fixtures under a banner that says so,
   with that tour's coach marks (`tourSteps.ts`, every anchor a `data-tour` hook) and a last step that leaves for

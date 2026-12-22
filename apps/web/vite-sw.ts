@@ -18,17 +18,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 
-/** Public files never precached, however they are referenced. The landing page's images are for a visitor who is
- * online by definition; only the small hero the splash shows stays, so the splash keeps its photo offline. */
-const SKIP = [
-  /^icons\/splash\//,
-  /^vendor\//,
-  /^landing\/(?!hero-960\.)/,
-  /^_headers$/,
-  /^sw\.js$/,
-  /\.map$/,
-  /\.txt$/,
-];
+/** Public files never precached, however they are referenced: the landing page's images, for one, are for a visitor
+ * who is online by definition. The splash draws the contour lines, which are precached with the brand files. */
+const SKIP = [/^icons\/splash\//, /^vendor\//, /^landing\//, /^_headers$/, /^sw\.js$/, /\.map$/, /\.txt$/];
 
 /** Built files stored the first time the app fetches them, not on install. */
 const ON_DEMAND = [/\.wasm$/];

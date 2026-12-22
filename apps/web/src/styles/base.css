@@ -30,13 +30,9 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-brand);
     font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-  h1,
-  h2 {
-    font-weight: 700;
+    letter-spacing: var(--tracking-title);
+    text-wrap: balance;
   }
   /* buttons + inputs */
   /* size and padding follow the density tokens, so a compact surface tightens every bare button */

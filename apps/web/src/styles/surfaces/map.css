@@ -13,7 +13,6 @@
   }
   .spot-filters .filter-label {
     font-size: var(--text-label);
-    text-transform: uppercase;
     color: var(--muted);
     min-width: 3.5rem;
   }
@@ -45,6 +44,8 @@
     justify-content: center;
   }
   .cache-pin-shape > span {
+    display: grid;
+    place-items: center;
     transform: rotate(45deg);
   }
   .cache-pin.found::after {
@@ -99,7 +100,7 @@
     color: var(--accent-ink);
     font-family: var(--font-mono);
     font-size: var(--text-label);
-    font-weight: 700;
+    font-weight: 600;
     box-shadow:
       0 0 0 4px color-mix(in oklch, var(--accent) 35%, transparent),
       var(--elevation-raised);
@@ -152,7 +153,7 @@
     width: 22px;
     height: 22px;
     font-size: var(--text-data);
-    font-weight: 700;
+    font-weight: 600;
   }
   button.station-pin.role[data-role="weather"] {
     background: var(--type-sand);
@@ -323,8 +324,6 @@
   }
   .coordreadout .crl {
     font-size: var(--text-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--muted);
   }
   .coordreadout .crv {
@@ -392,8 +391,8 @@
     background: color-mix(in oklch, var(--accent) 12%, transparent);
   }
   .basemap-switch button.on {
-    background: color-mix(in oklch, var(--accent) 22%, transparent);
-    color: var(--ink);
+    background: var(--segment-on-bg);
+    color: var(--segment-on-ink);
   }
   .basemap-switch button:focus-visible {
     outline: 2px solid var(--heading);

@@ -69,7 +69,7 @@ export function TopBar(props: {
       </Button>
       {props.count != null && (
         <span className="muted">
-          · {props.count} {props.count === 1 ? "cache" : "caches"}
+          {props.count} {props.count === 1 ? "cache" : "caches"}
           {props.filtered ? " (filtered)" : " in view"}
         </span>
       )}
@@ -118,8 +118,9 @@ export function TopBar(props: {
           </>
         )}
       </Button>
-      <Button variant="primary" className="hide-cta" onClick={props.onHide}>
-        + Hide a cache
+      <Button className="hide-cta" onClick={props.onHide}>
+        <Icon name="plus" size={16} cp437="+" className="lead-ic" />
+        Hide a cache
       </Button>
     </header>
   );

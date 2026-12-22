@@ -181,7 +181,7 @@ signed-out visitor reaches them too. It skips without a Chromium, fails in CI wi
   (`style={{ "--pct": "40%" }}`); every other value is a token in the stylesheets.
 - **Landing images** — `pnpm --filter @aprscaching/web landing-assets` (after a build, with a connection for the
   basemap tiles) renders the landing page's map band, phone and desktop screenshots and Open Graph card from the
-  fixtures, and writes them with the hero photo to `apps/web/public/landing/` as AVIF and WebP at the srcset widths.
+  fixtures, and writes them to `apps/web/public/landing/` as AVIF and WebP at the srcset widths.
   Run it again when a surface it shows changes, and commit the images.
 
 ## Interop against real packet software

@@ -6,7 +6,7 @@
   }
   .federated {
     color: var(--heading);
-    font-weight: 700;
+    font-weight: 600;
   }
   /* a mirrored cache's way on: its page on the home instance, a link drawn as the sheet's primary action */
   a.remote-home {
@@ -18,7 +18,6 @@
     border-radius: var(--radius-control);
     background: var(--accent);
     color: var(--accent-ink);
-    font-family: var(--font-brand);
     font-weight: 600;
     text-decoration: none;
   }
@@ -48,6 +47,7 @@
   }
   /* favorite heart */
   button.heart {
+    white-space: nowrap;
     border: none;
     background: none;
     color: var(--muted);
@@ -160,6 +160,9 @@
     line-height: 1;
   }
   /* the More menu (Report, and Remove for the sysop) sits on the item's lower corner */
+  .content-menu {
+    min-width: 32px; /* the heart and Close stand beside it */
+  }
   .media-item .content-menu {
     position: absolute;
     bottom: var(--space-xs);
@@ -229,18 +232,10 @@
   }
   /* owner-gated 1–5 rating */
   .rating {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    padding: var(--space-sm) 13px;
     margin: 0 0 var(--space-md);
   }
-  .rating-h {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .rating-agg {
-    font-size: var(--text-body);
+  .rating p {
+    margin: 0;
   }
   .rating-stars {
     display: flex;
@@ -267,6 +262,9 @@
     margin-left: var(--space-sm);
   }
   /* log form + logbook */
+  .logform > :is(p, .log-maint):first-child {
+    margin-top: 0;
+  }
   .logform .geo {
     display: flex;
     align-items: center;
@@ -354,19 +352,6 @@
     color: var(--muted);
   }
   /* difficulty / terrain segmented bars */
-  .dtbars {
-    display: flex;
-    gap: 3px;
-  }
-  .dtbars > span {
-    flex: 1;
-    height: 6px;
-    border-radius: var(--radius-tick);
-    background: var(--line);
-  }
-  .dtbars > span.on {
-    background: var(--accent);
-  }
   .detail-meta {
     display: flex;
     align-items: center;
@@ -384,6 +369,18 @@
   }
   .detail-stats > div {
     flex: 1;
+  }
+  .detail-stats .stat-l {
+    font-size: var(--text-label);
+    margin-bottom: 0;
+  }
+  .detail-stats .stat-v {
+    font-family: var(--font-ui);
+    font-size: var(--text-title);
+  }
+  .detail-stats .stat-v .muted {
+    font-size: var(--text-data);
+    font-weight: 400;
   }
   /* logbook row, operator style */
   .logrow {
@@ -443,39 +440,31 @@
   }
   /* coordinate block (label/value grid with a copy affordance) */
   .coordblock {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    overflow: hidden;
     margin: 0 0 var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--hair);
   }
   .coordblock-h {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-sm) 13px;
-    border-bottom: 1px solid var(--hair);
-    background: color-mix(in oklch, var(--surface-2) 60%, transparent);
   }
   .coordblock-g {
-    padding: var(--space-md) 13px;
+    padding: var(--space-2xs) 0 var(--space-md);
     display: grid;
     grid-template-columns: auto 1fr;
     gap: var(--space-sm) var(--space-lg);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: var(--text-data);
     line-height: 1.3;
   }
   .coordblock-g .k {
     color: var(--muted);
   }
   .coordblock-g .v {
+    font-family: var(--font-mono);
     color: var(--ink-2);
   }
   /* getting to the cache: Find (the in-app compass) and Navigate (the maps hand-off) */
-  .navcache {
-    border-top: 1px solid var(--hair);
-    padding: var(--space-sm) 13px;
-  }
   .navcache-row {
     display: flex;
     flex-wrap: wrap;
@@ -650,8 +639,7 @@
     text-align: center; /* a Card: the find result, centred */
   }
   .logresult .big {
-    font-family: var(--font-brand);
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--text-title);
   }
   .logresult .tier {

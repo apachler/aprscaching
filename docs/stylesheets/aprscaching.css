@@ -30,10 +30,11 @@
 
   /* tables, footer, shadows */
   --md-typeset-table-color: var(--hair);
-  --md-footer-bg-color: var(--rail-bg);
-  --md-footer-bg-color--dark: var(--panel-2);
-  --md-footer-fg-color: var(--ink);
-  --md-footer-fg-color--light: var(--muted);
+  --md-footer-bg-color: var(--topbar-bg);
+  --md-footer-bg-color--dark: var(--rail-bg);
+  --md-footer-fg-color: var(--chrome-ink);
+  --md-footer-fg-color--light: var(--chrome-ink-muted);
+  --md-footer-fg-color--lighter: var(--chrome-ink-muted);
   --md-shadow-z1: var(--elevation-raised);
   --md-shadow-z2: var(--elevation-floating);
   --md-shadow-z3: var(--elevation-overlay);
@@ -70,27 +71,84 @@ body {
   font-family: var(--font-ui);
 }
 
-/* headings in the wordmark face, coloured like the app's manual reader */
+/* headings: the text face, semibold, in the ink colour */
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3,
 .md-typeset h4 {
-  font-family: var(--font-brand);
-  color: var(--heading);
-  font-weight: var(--weight-strong);
-  letter-spacing: 0.01em;
-}
-.md-typeset h1,
-.md-typeset h2 {
+  color: var(--ink);
   font-weight: var(--weight-title);
+  letter-spacing: var(--tracking-title);
 }
-.md-typeset h2 {
-  border-bottom: 1px solid var(--hair);
-  padding-bottom: 0.2em;
+.md-typeset h1 {
+  letter-spacing: var(--tracking-display);
 }
-.md-header__title,
+
+/* the header every APRScaching site shares: deep blue, the wordmark, four links, the current one underlined green */
+.md-header {
+  box-shadow: none;
+}
+.md-header__button.md-logo {
+  padding: 0;
+  margin: 0 0.8rem 0 0.4rem;
+}
+.md-header__button.md-logo img {
+  width: auto;
+  height: 1.1rem;
+}
+/* the wordmark names the site, so the title slot stays free for the links and the search */
+.md-header__title {
+  visibility: hidden;
+}
+.family {
+  display: flex;
+  gap: clamp(0.6rem, 1.4vw, 1.4rem);
+}
+.family a {
+  display: inline-flex;
+  align-items: center;
+  height: 2.4rem;
+  border-block: 2px solid transparent;
+  color: var(--chrome-ink);
+  font-size: 0.75rem;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+.family a:hover {
+  border-bottom-color: var(--chrome-line);
+}
+.family a[aria-current] {
+  border-bottom-color: var(--accent);
+}
+.family-row {
+  display: none;
+  padding: 0 0.8rem;
+  background: var(--topbar-bg);
+}
+.family-row .family {
+  justify-content: space-between;
+}
+@media screen and (max-width: 76.234375em) {
+  .md-header .family {
+    display: none;
+  }
+  .family-row {
+    display: block;
+  }
+  .md-header__button.md-logo {
+    display: block;
+  }
+}
+.md-search__input::placeholder,
+.md-search__form .md-icon {
+  color: var(--chrome-ink-muted);
+}
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    background: var(--chrome-field-bg);
+  }
+}
 .md-nav__title {
-  font-family: var(--font-brand);
   font-weight: var(--weight-strong);
 }
 
@@ -117,13 +175,22 @@ body {
   border: 1px solid var(--line);
 }
 .md-typeset table:not([class]) th {
-  background: var(--chip-bg);
-  color: var(--heading);
+  background: transparent;
+  color: var(--ink);
+}
+/* tables are ruled lists: a line between rows, no box */
+.md-typeset table:not([class]) {
+  border: none;
+  border-bottom: 1px solid var(--line);
+}
+.md-typeset table:not([class]) td {
+  border-top-color: var(--line);
 }
 
 /* admonitions keyed to the app's status tokens */
 .md-typeset .admonition,
 .md-typeset details {
+  border-width: 0 0 0 3px;
   border-color: var(--accent);
   background: color-mix(in oklch, var(--accent) 8%, var(--page-bg));
   box-shadow: none;
@@ -147,5 +214,5 @@ body {
 .md-typeset .admonition-title,
 .md-typeset summary {
   background: transparent !important;
-  color: var(--heading);
+  color: var(--ink);
 }

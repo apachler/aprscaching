@@ -19,8 +19,8 @@ Arjun Barrett; its decompressor) - Dire Wolf (GPL-2.0-or-later, John Langner,
 WB2OSZ; the soundcard modem, compiled to WebAssembly and loaded only when a
 soundcard link connects).
 
-Fonts: Fredoka and IBM Plex Mono (SIL Open Font License 1.1 - full texts at
-/fonts/OFL-Fredoka.txt and /fonts/OFL-IBMPlexMono.txt) - PxPlus IBM VGA8 from
+Fonts: IBM Plex Sans and IBM Plex Mono (SIL Open Font License 1.1 - full texts at
+/fonts/OFL-IBMPlexSans.txt and /fonts/OFL-IBMPlexMono.txt) - PxPlus IBM VGA8 from
 "The Ultimate Oldschool PC Font Pack" v2.2 by VileR, int10h.org (CC BY-SA 4.0).
 
 Map data & imagery: (c) OpenStreetMap contributors (ODbL) - (c) OpenFreeMap,

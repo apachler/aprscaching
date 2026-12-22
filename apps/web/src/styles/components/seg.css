@@ -20,9 +20,9 @@
     cursor: pointer;
   }
   .seg-chips button.on {
-    background: var(--selected-bg);
-    border-color: color-mix(in oklch, var(--brand) 45%, var(--line));
-    color: var(--heading);
+    background: var(--segment-on-bg);
+    border-color: var(--segment-on-bg);
+    color: var(--segment-on-ink);
   }
   .seg-chips button:focus-visible {
     outline: 2px solid var(--heading);
@@ -61,8 +61,8 @@
     }
   }
   .seg button.on {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--segment-on-bg);
+    color: var(--segment-on-ink);
     font-weight: 600;
   }
   .seg button:focus-visible {

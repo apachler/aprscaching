@@ -11,22 +11,22 @@
     color-scheme: dark light;
 
     /* brand + chrome */
-    --brand: oklch(0.6 0.085 232); /* blue — chrome only */
+    --brand: oklch(0.6 0.085 232); /* blue — tints and selection */
     --accent: oklch(0.73 0.18 128); /* green — the one primary-action accent, as a fill */
-    --accent-ink: oklch(0.2 0.012 220); /* text on the green fill: dark ink in every theme */
+    --accent-ink: oklch(0.2 0.03 130); /* text on the green fill: dark ink in every theme */
     --accent-text: var(--accent); /* the accent as text, a link or an icon; darker where the page is light */
     --beige: oklch(0.62 0.065 52);
 
     /* neutrals (dark) */
-    --surface: oklch(0.22 0.012 220); /* panels / sheets */
-    --surface-2: oklch(0.27 0.015 225); /* raised: buttons, logform, chips */
-    --field-bg: oklch(0.19 0.012 222); /* inputs */
-    --ink: oklch(0.94 0.006 220); /* primary text */
-    --muted: oklch(0.71 0.018 220); /* secondary text */
-    --line: oklch(0.33 0.016 222); /* borders */
-    --heading: oklch(0.74 0.078 228); /* h4 / links — a lighter teal on dark */
-    --topbar-bg: oklch(0.22 0.018 228); /* chrome */
-    --chip-bg: oklch(0.3 0.017 226);
+    --surface: oklch(0.2 0.032 236); /* panels / sheets: night */
+    --surface-2: oklch(0.255 0.036 236); /* raised: buttons, logform, chips */
+    --field-bg: oklch(0.165 0.028 236); /* inputs */
+    --ink: oklch(0.95 0.008 230); /* primary text */
+    --muted: oklch(0.77 0.025 230); /* secondary text */
+    --line: oklch(0.37 0.04 232); /* borders */
+    --heading: oklch(0.8 0.07 228); /* links, icons and small headings: sky */
+    --topbar-bg: oklch(0.31 0.06 234); /* deep blue: the header bar, heroes and join bands on every surface */
+    --chip-bg: oklch(0.3 0.038 236);
     --shadow: oklch(0 0 0 / 0.55);
 
     /* trust tiers + status — bases; tint via color-mix(), never hand-maintained */
@@ -57,24 +57,28 @@
     /* operator surfaces — denser console chrome, derived in the same OKLCH family.
        Used by the nav rail, side panels and data chips; the core --surface/--ink stay as-is so
        existing surfaces don't regress, and each surface opts in as it's restyled. */
-    --rail-bg: oklch(0.2 0.012 230); /* nav rail / top bar chrome */
-    --panel-2: oklch(0.185 0.01 225); /* operator side-panel background (darker than --surface) */
-    --hair: oklch(0.3 0.012 226); /* hairline divider */
-    --ink-2: oklch(0.8 0.012 220); /* bright data text (mono values) */
+    --rail-bg: oklch(0.255 0.05 236); /* the nav rail, the footer and the stats band: the deep blue, a step lower */
+    --panel-2: oklch(0.2 0.032 236); /* docked side panels */
+    --hair: oklch(0.32 0.038 234); /* hairline divider */
+    --ink-2: oklch(0.86 0.018 230); /* bright data text (mono values) */
     --ink-tier: oklch(0.18 0.02 245); /* near-black ink on a solid tier chip */
 
     /* chrome + map surfaces that can't take the panel neutrals (they sit on dark chrome or the map).
        Kept as tokens — not stray literals — so the Phosphor flip reskins them in one swap. */
-    --page-bg: oklch(0.17 0.012 220); /* body base painted behind the (transparent) map */
+    --page-bg: oklch(0.18 0.03 236); /* body base painted behind the (transparent) map */
     --chrome-ink: oklch(
       1 0 0
     ); /* ink/marks/overlays on the dark chrome (top bar, tab bar, search, landing, solid controls) */
     /* secondary text on the chrome (inactive tabs, placeholders, the in-view count): the ink mixed into the
        bar's own colour, opaque, so its contrast is a fixed number rather than whatever shows through */
     --chrome-ink-muted: color-mix(in oklch, var(--chrome-ink) 84%, var(--topbar-bg));
-    --chrome-field-bg: color-mix(in oklch, var(--chrome-ink) 10%, transparent); /* fields and chips in the top bar */
+    --chrome-field-bg: color-mix(in oklab, var(--shade) 28%, transparent); /* fields and chips in the top bar */
+    --chrome-on-bg: var(--topbar-bg); /* the current rail item, under chrome ink and a green line */
+    --chrome-line: color-mix(in oklab, var(--chrome-ink) 50%, var(--topbar-bg)); /* an outlined control on the chrome */
     --chrome-hover-bg: color-mix(in oklch, var(--chrome-ink) 22%, transparent);
     --selected-bg: color-mix(in oklch, var(--brand) 22%, transparent); /* the selected rail item, segment or chip */
+    --segment-on-bg: var(--topbar-bg); /* the picked segment: deep blue, so the green stays the action's alone */
+    --segment-on-ink: var(--chrome-ink);
     --pin-edge: oklch(1 0 0); /* map-marker outline + glyph — white ring reads on any basemap */
     --map-control-ink: oklch(0.25 0.02 245); /* glyphs on MapLibre's control stack, which is white in every theme */
     --map-control-bad: oklch(0.5 0.19 27); /* the blocked state on that white stack */
@@ -105,27 +109,16 @@
     --award-ink: oklch(0.86 0.14 95);
     --award-line: oklch(0.42 0.05 95);
 
-    /* the landing page's lifted surface */
-    --elevation-hero: 0 18px 50px -22px var(--shadow); /* the terminal card */
-    /* the landing hero's photo and what sits on it: the Dark values, fixed in every theme so the brand
-       treatment holds. The scrim is opaque enough that the text clears AA over a white pixel of the photo,
-       which the contrast test measures; the accent as text is lifted for the small eyebrow. */
-    --hero-bg: oklch(0.6 0.085 232); /* the brand blue, behind the photo while it loads */
-    --hero-scrim-top: color-mix(in oklch, oklch(0.28 0.06 234) 82%, transparent);
-    --hero-scrim-bottom: color-mix(in oklch, oklch(0.28 0.06 234) 92%, transparent);
-    --hero-ink: oklch(1 0 0);
-    --hero-accent: oklch(0.73 0.18 128); /* the slogan's large words and the primary fill */
-    --hero-accent-text: oklch(0.84 0.15 128); /* the accent as small text */
-    --hero-accent-ink: oklch(0.2 0.012 220);
-    --hero-heading: oklch(0.86 0.06 228);
-    --hero-tier-a: oklch(0.7 0.15 145);
-    --hero-tier-a-text: oklch(0.82 0.13 145);
-    --hero-control-bg: oklch(0.27 0.015 225); /* a secondary button */
-    --hero-control-ink: oklch(0.94 0.006 220);
-    --hero-control-line: oklch(0.42 0.02 225);
-    --hero-term-bg: oklch(0.22 0.012 220); /* the terminal card, deepened toward --shade where it is drawn */
-    --hero-term-ink: oklch(0.88 0.12 135); /* the frame's text: a phosphor green */
-    --hero-term-dim: oklch(0.8 0.03 220); /* the frame's quieter parts */
+    /* the find receipt: a radio log, dark on every surface and in every theme */
+    --receipt-bg: oklch(0.165 0.028 236);
+    --receipt-bar: oklch(0.255 0.05 236);
+    --receipt-ink: oklch(0.91 0.018 228);
+    --receipt-dim: oklch(0.72 0.035 228); /* what the instance says about the packet */
+    --receipt-call: oklch(0.81 0.16 126); /* the sending station */
+    --receipt-tier: oklch(0.84 0.12 148); /* the verdict's words */
+    --receipt-line: oklch(0.42 0.04 230); /* the tear-off line above the verdict */
+    --terrain: oklch(0.79 0.065 228); /* the contour lines on the deep blue (brand/contours.svg is their mask) */
+    --elevation-receipt: 0 24px 60px -24px var(--shadow);
 
     /* ---- role scales (docs/contribute/design/design-language.md) ----
        Named by what a value is for, so a heading, a card or a dialog picks its step by role. */
@@ -133,19 +126,22 @@
     /* type: a 1.2 ratio around the 14px body; the display role is fluid for the landing page */
     --text-micro: 10px; /* rail and tab-bar labels under an icon, nothing else */
     --text-caption: 11px; /* fine print, timestamps, axis labels */
-    --text-label: 12px; /* small uppercase section labels, badges, field labels */
+    --text-label: 12px; /* small section labels, badges, field labels */
     --text-data: 13px; /* mono values: callsigns, coordinates, packets */
     --text-body: 14px; /* running text */
     --text-input: 16px; /* text you type on a touch screen (smaller makes iOS zoom in) */
     --text-heading: 17px; /* card and group headings */
     --text-title: 20px; /* panel and sheet titles */
-    --text-title-lg: 24px; /* page titles: the manual, the landing page's section heads */
-    --text-display: clamp(34px, 6vw, 56px); /* the landing page's slogan */
+    --text-title-lg: 24px; /* page titles */
+    --text-display: clamp(38px, 5.1vw, 66px); /* the landing page's slogan */
+    --text-section: clamp(28px, 3.2vw, 41px); /* the landing page's section heads */
+    --text-lede: clamp(16px, 1.5vw, 20px); /* the paragraph under a slogan or section head */
     --leading-tight: 1.15; /* display, titles */
     --leading-body: 1.5; /* running text */
-    --tracking-display: -0.01em;
+    --tracking-display: -0.025em;
+    --tracking-title: -0.015em;
     --weight-strong: 600; /* labels, headings */
-    --weight-title: 700; /* titles and display, in the brand face */
+    --weight-title: 600; /* titles and display */
 
     /* space: a 4px rhythm, 2px only for optical nudges */
     --space-2xs: 2px;
@@ -164,9 +160,9 @@
     /* radius by role */
     --radius-tick: 2px; /* bars, meters, tiny marks */
     --radius-chip: 6px; /* badges, chips, tags */
-    --radius-control: 8px; /* buttons, inputs, segmented controls */
-    --radius-card: 12px; /* cards, list cards, groups */
-    --radius-sheet: 16px; /* panels, sheets, dialogs */
+    --radius-control: 6px; /* buttons, inputs, segmented controls */
+    --radius-card: 6px; /* cards, list cards, groups */
+    --radius-sheet: 6px; /* panels, sheets, dialogs */
     --radius-pill: 999px;
 
     /* elevation by role */
@@ -178,7 +174,7 @@
     /* motion: short and functional; zero under prefers-reduced-motion (below) */
     --motion-fast: 120ms; /* hover, press, toggles */
     --motion-base: 200ms; /* sheets, panels, disclosures */
-    --motion-slow: 320ms; /* the landing page's one entrance */
+    --motion-slow: 320ms; /* the slowest one-shot change */
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
     /* stacking order, lowest first */
@@ -196,7 +192,7 @@
     --z-fx: 2000; /* CRT overlay, above everything and never interactive */
 
     /* shell geometry */
-    --topbar-h: 50px;
+    --topbar-h: 56px;
     --tabbar-h: 60px;
     --rail-w: 72px;
     --rail-w-compact: 56px; /* the icon-only rail on a tablet */
@@ -230,8 +226,7 @@
     --diagram-label-bg: var(--surface);
     --diagram-group-bg: color-mix(in oklab, var(--ink) 5%, var(--surface));
 
-    --font-brand: "Fredoka", system-ui, sans-serif;
-    --font-ui: system-ui, sans-serif; /* body/UI text — Phosphor swaps this to the mono stack */
+    --font-ui: "IBM Plex Sans", system-ui, sans-serif; /* headings and text — Phosphor swaps this to the mono stack */
     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
     --font-system: system-ui, sans-serif; /* the platform face, kept in every theme (placeholders, fine print) */
   }
@@ -263,30 +258,26 @@
   :root[data-theme="light"] {
     color-scheme: light;
     --surface: oklch(1 0 0);
-    --surface-2: oklch(0.98 0.003 220);
+    --surface-2: oklch(0.975 0.008 228);
     --field-bg: oklch(1 0 0);
-    --ink: oklch(0.33 0.006 220);
-    --muted: oklch(0.52 0.009 220);
-    --line: oklch(0.92 0.004 220);
-    --accent-text: oklch(0.48 0.15 135); /* the green darkened until it reads as text on white */
+    --ink: oklch(0.25 0.025 236);
+    --muted: oklch(0.47 0.025 234);
+    --line: oklch(0.86 0.018 228);
+    --accent-text: oklch(0.47 0.14 133); /* the green darkened until it reads as text on white */
     --hue-text: 34%;
     --hue-chip: 34%;
     --selected-bg: color-mix(in oklch, var(--brand) 13%, transparent);
-    --heading: oklch(0.5 0.072 230);
-    --topbar-bg: oklch(0.5 0.085 232); /* the brand blue deep enough for white text */
-    --chrome-field-bg: color-mix(in oklch, var(--shade) 16%, transparent); /* darker than the bar, not lighter */
+    --heading: oklch(0.46 0.085 234);
     --map-graticule-bg: oklch(0.95 0.012 226); /* the offline grid map: light sea */
     --map-graticule-line: oklch(0.6 0.098 225);
-    --chrome-hover-bg: color-mix(in oklch, var(--shade) 28%, transparent);
-    --chip-bg: oklch(0.96 0.004 220);
-    --shadow: oklch(0 0 0 / 0.16);
+    --chip-bg: oklch(0.94 0.014 228);
+    --shadow: oklch(0.2 0.03 236 / 0.2);
     /* operator surfaces (light) */
-    --rail-bg: oklch(0.97 0.003 220);
-    --panel-2: oklch(0.99 0.002 220);
-    --hair: oklch(0.91 0.004 220);
-    --ink-2: oklch(0.4 0.008 220);
-    /* chrome/pins stay light-on-dark (top bar is blue, pins sit on the map) — only the page + award flip */
-    --page-bg: oklch(0.96 0.004 220);
+    --panel-2: oklch(1 0 0);
+    --hair: oklch(0.89 0.014 228);
+    --ink-2: oklch(0.34 0.025 236);
+    /* the chrome (top bar, rail, tab bar) is the same deep blue as in Dark — only the page + award flip */
+    --page-bg: oklch(1 0 0);
     --award-bg: oklch(0.96 0.05 95);
     --award-ink: oklch(0.52 0.1 85);
     --award-line: oklch(0.9 0.06 95);
@@ -323,6 +314,18 @@
     --chip-bg: oklch(0.25 0.04 155);
     --chrome-ink: oklch(0.9 0.16 150);
     --rail-bg: oklch(0.13 0.02 155);
+    --chrome-field-bg: color-mix(in oklch, var(--chrome-ink) 10%, transparent);
+    --chrome-on-bg: color-mix(in oklch, var(--accent) 18%, var(--rail-bg));
+    --segment-on-bg: var(--accent);
+    --segment-on-ink: var(--accent-ink);
+    --receipt-bg: oklch(0.12 0.02 155);
+    --receipt-bar: oklch(0.21 0.04 155);
+    --receipt-ink: oklch(0.88 0.15 150);
+    --receipt-dim: oklch(0.7 0.1 150);
+    --receipt-call: oklch(0.95 0.08 150);
+    --receipt-tier: oklch(0.86 0.19 145);
+    --receipt-line: oklch(0.42 0.08 150);
+    --terrain: oklch(0.6 0.12 150);
     --panel-2: oklch(0.17 0.025 155);
     --hair: oklch(0.36 0.07 150);
     --ink-2: oklch(0.88 0.15 150);
@@ -388,7 +391,6 @@
       "Px437 IBM VGA8", "PxPlus IBM VGA8", "IBM VGA 8x16", "Perfect DOS VGA 437", "IBM Plex Mono", ui-monospace,
       "SFMono-Regular", "Menlo", "Consolas", monospace;
     --font-ui: var(--font-mono);
-    --font-brand: var(--font-mono);
 
     /* theme-only knobs the terminal shell consumes (scanline is opt-in / off by default) */
     --frame: color-mix(in oklch, var(--accent) 55%, transparent); /* box-drawing frame colour */

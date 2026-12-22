@@ -1,0 +1,7 @@
+{#- On a phone the shared navigation is a second row under the header, which has no room for it. -#}
+{% extends "base.html" %}
+{% block tabs %}
+<div class="family-row">
+  {% include "partials/family.html" %}
+</div>
+{% endblock %}

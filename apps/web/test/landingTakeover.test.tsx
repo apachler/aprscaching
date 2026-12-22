@@ -34,16 +34,15 @@ describe("prerendered landing", () => {
     document.body.innerHTML = html;
     const named = (text: string) =>
       [...document.querySelectorAll("button")].filter((b) => b.textContent?.trim() === text);
-    const ctas = [...named("Sign in"), ...named("Join with your callsign"), ...named("Explore the live map")];
-    expect(ctas).toHaveLength(4);
+    const ctas = [...named("Sign in"), ...named("Join"), ...named("Explore the live map")];
+    expect(ctas).toHaveLength(5);
     for (const b of ctas) {
       expect(b.type).toBe("submit");
       expect(b.form?.getAttribute("action")).toMatch(/^\//);
     }
     // a form to the front page opens the platform, which a bare `/` would not
     for (const b of named("Explore the live map")) expect(new FormData(b.form!).get("view")).toBe("map");
-    for (const b of [...named("Sign in"), ...named("Join with your callsign")])
-      expect(b.form!.getAttribute("action")).toBe("/join");
+    for (const b of [...named("Sign in"), ...named("Join")]) expect(b.form!.getAttribute("action")).toBe("/join");
   });
 
   it("hands the typed callsign, the scroll offset and the focus to the app's landing", () => {

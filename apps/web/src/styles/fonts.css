@@ -1,22 +1,15 @@
-/* ---- brand font: Fredoka — the rounded sans of the APRScaching wordmark ---- */
+/* ---- text font: IBM Plex Sans (OFL) — headings and running text; drawn as one family with the data face ---- */
 @font-face {
-  font-family: "Fredoka";
-  src: url("/fonts/Fredoka-500.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-400.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Fredoka";
-  src: url("/fonts/Fredoka-600.woff2") format("woff2");
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-600.woff2") format("woff2");
   font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Fredoka";
-  src: url("/fonts/Fredoka-700.woff2") format("woff2");
-  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }

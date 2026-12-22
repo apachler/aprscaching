@@ -448,7 +448,7 @@ export function SettingsPanel(props: {
             Authority information. Austria: Fernmeldebehörde. Germany: Bundesnetzagentur.
           </p>
           <p className="muted">
-            Type: Fredoka and IBM Plex Mono (SIL Open Font License 1.1 — license texts ship with the app under{" "}
+            Type: IBM Plex Sans and IBM Plex Mono (SIL Open Font License 1.1 — license texts ship with the app under{" "}
             <span className="mono">/fonts/</span>). The Phosphor theme's CP437 face is from The Ultimate Oldschool PC
             Font Pack v2.2 by VileR (int10h.org), CC BY-SA 4.0.
           </p>
