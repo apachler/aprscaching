@@ -1,7 +1,7 @@
 # Standalone ingest image — build from the REPO ROOT:
 #   docker build -f apps/ingest/Dockerfile -t aprscaching-ingest .
 # Node 24 matches CI; corepack activates the pnpm pinned in package.json.
-FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 WORKDIR /app
 RUN corepack enable
 COPY . .

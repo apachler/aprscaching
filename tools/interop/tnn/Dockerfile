@@ -3,7 +3,7 @@
 # identical L2/L3 wire behaviour, which is what this environment asserts). The classic ham tarball
 # (dl5mcg.de) stays a --build-arg override; its TLS stack predates OpenSSL 3 defaults, so the
 # fetch ladder keeps a relaxed-handshake attempt for that override. Userspace only, no privileges.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 # pinned to an immutable commit archive — the commit hash IS the version pin; bumps are
 # deliberate and re-run the conformance suite (TNN_SHA256 stays an operator override)
 ARG TNN_URL=https://github.com/DeltaLima/TheNetNode-CB/archive/b9f6bc2d5bd2ce8a08d318d795a6466d2aa6b13f.tar.gz

@@ -3,7 +3,7 @@
 # Build context = repo root:  docker build -f deploy/Dockerfile -t aprscaching:local ..
 # Node 24 matches CI (the repo's engines field requires >=22); corepack activates the exact pnpm
 # pinned in package.json ("packageManager"), so image builds use the same toolchain as CI.
-FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates git \
  && rm -rf /var/lib/apt/lists/*
@@ -12,7 +12,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm -r build
 
-FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS runtime
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
 WORKDIR /app
 # pnpm is fetched into a shared COREPACK_HOME at build time, so the unprivileged user runs it without a
 # writable home cache and a container starts without network access.

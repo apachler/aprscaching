@@ -2,7 +2,7 @@
 #  - telnet :6300 (Interface 9, hex 189C): console/driver access and telnet forwarding partners.
 #  - kernel AX.25 bridged to AXUDP by ax25ipd: REQUIRES the ax25 and mkiss modules on the HOST
 #    (tools/interop/ax25kernel/load-modules.sh), a privileged container and the host network.
-FROM ubuntu:noble@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+FROM ubuntu:noble@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 RUN apt-get update && apt-get install -y --no-install-recommends fbb ax25-tools ax25-apps telnet procps \
   && rm -rf /var/lib/apt/lists/*
 COPY fbb.conf port.sys forward.sys /etc/ax25/fbb/

@@ -1,7 +1,7 @@
 # aprsc (OH7LZB/hessu) — the core APRS-IS server the real network runs on. Built from the GitHub
 # release tarball; the interop environment points the acs ingest's APRS-IS client at it, so the
 # login/filter/stream protocol is exercised against the reference implementation.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ARG APRSC_URL=https://github.com/hessu/aprsc/archive/refs/tags/release/2.1.15.tar.gz
 RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates curl build-essential libevent-dev libssl-dev telnet \

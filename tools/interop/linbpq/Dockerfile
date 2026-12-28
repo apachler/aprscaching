@@ -6,7 +6,7 @@
 # fails the build, with no fallback. There is no 32-bit build: the author's i386 binary opens its sockets
 # through the socketcall syscall, which Docker 29.4.2's default seccomp profile refuses, so its ports
 # never come up.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ARG LINBPQ_URL=https://repo.hibbian.org/packetrepo/pool/main/l/linbpq/linbpq_6.0.25.41+repack-1~packetrepo12+1_amd64.deb
 ARG LINBPQ_SHA256=4d927c3d655a7dd3f86e6d99976d3c39c171efa8f1bd5ce00b58b015180b2521
 RUN set -e; \
