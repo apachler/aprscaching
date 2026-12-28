@@ -15,8 +15,8 @@
     "@aprscaching/shared": "workspace:*",
     "better-sqlite3": "^13.2.0",
     "multicast-dns": "^7.2.5",
-    "ws": "^8.23.2",
-    "tsx": "^4.23.15"
+    "ws": "^8.23.4",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@aprscaching/tools": "workspace:*",
